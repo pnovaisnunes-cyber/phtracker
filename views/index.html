@@ -1465,6 +1465,7 @@ async function loadTrackingPage(){
  const campaigns=$("tracking-campaigns"), recent=$("tracking-recent"), cards=$("tracking-cards");
  if(!campaigns||!recent||!cards)return;
  campaigns.innerHTML='<div class="empty">Atualizando…</div>';
+ loadOperations();
  try{
   const r=await fetch("/api/tracking/clicks",{cache:"no-store"});
   const d=await r.json();
