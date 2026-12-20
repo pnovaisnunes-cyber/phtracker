@@ -219,3 +219,12 @@ test("tracking_params em string/objeto guarda utm_term e casa anuncio e conjunto
   assert.equal(adsetRows.find((r) => r.entity_id === "222").sales, 1);
   assert.equal(adsetRows.find((r) => r.entity_id === "888").sales, 0);
 });
+
+
+test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
+  const sale = normalizeSale({
+    id: "CLICK-SALE-1", status: "approved", value: 19.9,
+    ph_click_id: "abc123",
+  });
+  assert.equal(sale.click_id, "abc123");
+});
