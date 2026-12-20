@@ -1446,6 +1446,21 @@ fb.textContent = "Não deu: " + err.message;
 b.disabled = false; b.textContent = "Enviar venda de teste";
 }
 });
+async function loadOperations(){
+const list=$("operations-list");if(!list)return;
+try{const r=await fetch("/api/tracking/operations",{cache:"no-store"}),d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Falha ao carregar");
+list.innerHTML=d.operations.length?d.operations.map(op=>'<div class="sale-row"><div><b>'+esc(op.name)+'</b><small>'+esc(location.origin+"/r/"+op.slug)+'</small></div><button class="ghost" type="button" data-copy-operation="'+esc(op.slug)+'">Copiar link</button></div>').join(""):'<div class="empty">Nenhuma operação cadastrada.</div>';
+}catch(e){list.innerHTML='<div class="empty">'+esc(e.message)+'</div>';}
+}
+$("operation-create")?.addEventListener("click",async()=>{
+const b=$("operation-create"),fb=$("operation-feedback");b.disabled=true;b.textContent="Criando…";
+try{const r=await fetch("/api/tracking/operations",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:$("operation-name").value,destination_url:$("operation-destination").value})});
+const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||"Falha ao criar");
+fb.textContent="Operação criada. Link: "+d.operation.tracking_url+" | Webhook: "+d.operation.webhook_url;
+await navigator.clipboard.writeText(d.operation.tracking_url);$("operation-name").value="";$("operation-destination").value="";await loadOperations();
+}catch(e){fb.textContent="Não foi possível criar: "+e.message;}finally{b.disabled=false;b.textContent="+ Criar operação";}
+});
+$("operations-list")?.addEventListener("click",e=>{const b=e.target.closest("[data-copy-operation]");if(b)copyText(location.origin+"/r/"+b.dataset.copyOperation,"✓ Link copiado.","operation-feedback");});
 async function loadTrackingPage(){
  const campaigns=$("tracking-campaigns"), recent=$("tracking-recent"), cards=$("tracking-cards");
  if(!campaigns||!recent||!cards)return;
