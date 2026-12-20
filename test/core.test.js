@@ -228,3 +228,52 @@ test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
   });
   assert.equal(sale.click_id, "abc123");
 });
+
+
+test("webhook ZuckPay transaction.tracking preserva UTMs e click_id", () => {
+  const sale = normalizeSale({
+    event: "payment_approved",
+    platform: "ZuckPay",
+    transaction: {
+      id: "ZP-TRACK-1",
+      status: "PAID",
+      amount: "19.90",
+      tracking: {
+        utm_source: "facebook",
+        utm_medium: "cpc",
+        utm_campaign: "12001",
+        utm_content: "12003",
+        utm_term: "12002",
+        click_id: "ph-click-123",
+      },
+    },
+  });
+  assert.equal(sale.utm_source, "facebook");
+  assert.equal(sale.utm_medium, "cpc");
+  assert.equal(sale.utm_campaign, "12001");
+  assert.equal(sale.utm_content, "12003");
+  assert.equal(sale.utm_term, "12002");
+  assert.equal(sale.click_id, "ph-click-123");
+  assert.equal(sale.paid, true);
+});
+
+test("webhook ZuckPay transaction.tracking_params aceita JSON serializado", () => {
+  const sale = normalizeSale({
+    event: "payment_approved",
+    platform: "ZuckPay",
+    transaction: {
+      id: "ZP-TRACK-2",
+      status: "PAID",
+      amount: "19.90",
+      tracking_params: JSON.stringify({
+        utm_source: "facebook",
+        utm_campaign: "12001",
+        utm_content: "12003",
+        utm_term: "12002",
+      }),
+    },
+  });
+  assert.equal(sale.utm_campaign, "12001");
+  assert.equal(sale.utm_content, "12003");
+  assert.equal(sale.utm_term, "12002");
+});
