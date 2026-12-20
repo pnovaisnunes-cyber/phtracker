@@ -1462,7 +1462,8 @@ async function loadTrackingPage(){
 }
 $("tracking-refresh")?.addEventListener("click",loadTrackingPage);
 $("copy-tracking-link")?.addEventListener("click",()=>copyText("https://phtracker.vercel.app/r/julia?utm_source=facebook&utm_medium=cpc&utm_campaign={{campaign.id}}&utm_content={{ad.id}}&utm_term={{adset.id}}","✓ Link copiado. Teste antes de usar nos anúncios.","tracking-feedback"));
-\nconst UTM_FIELDS = ["url","source","medium","campaign","content","term"];
+
+const UTM_FIELDS = ["url","source","medium","campaign","content","term"];
 const UTM_PRESETS = {
 nome: {source:"facebook", medium:"cpc", campaign:"{{campaign.name}}", content:"{{ad.name}}", term:"{{adset.name}}"},
 id: {source:"facebook", medium:"cpc", campaign:"{{campaign.id}}", content:"{{ad.id}}", term:"{{adset.id}}"},
