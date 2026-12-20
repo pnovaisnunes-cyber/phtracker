@@ -1,0 +1,1524 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#070b14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PH Tracker"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-v3.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-v3.png"><title>PH Tracker — Métricas das Campanhas</title><style>
+:root{color-scheme:dark;--bg:#070b14;--card:#0f1930;--card2:#13203c;--line:#1d2c4d;--txt:#eef3fc;--mut:#8fa3c4;--acc:#2f7bff;--acc2:#7c3aed;--ok:#22c55e;--bad:#fb7185;--warn:#fbbf24;--orange:#f97316}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1100px 500px at 80% -10%,#16295a 0%,var(--bg) 55%);color:var(--txt);min-height:100vh}
+.layout{display:flex;min-height:100vh}
+aside{width:232px;flex:0 0 232px;border-right:1px solid var(--line);background:rgba(9,14,26,.78);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
+.logo .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex:0 0 36px}
+.logo b{font-size:17px}.logo small{display:block;color:var(--mut);font-weight:500;font-size:11px}
+nav a{display:flex;gap:10px;align-items:center;color:var(--mut);text-decoration:none;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600}
+nav a.on{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+nav a:hover{color:var(--txt)}
+aside h3{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.07em;margin:18px 8px 8px}
+.side-acc{font-size:12.5px;line-height:1.45;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:0 2px 7px;background:rgba(15,25,48,.65)}
+.side-acc small{display:block;color:var(--mut)}
+aside .foot{margin-top:auto;color:var(--mut);font-size:11.5px;line-height:1.5;padding:12px 8px 0}
+.main{flex:1;min-width:0;padding:22px 26px 30px;max-width:1520px;margin:0 auto;width:100%}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+h1{font-size:24px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:13px;margin-top:4px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,button,input[type=search],input[type=date]{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px;font-family:inherit}
+input[type=date]{color-scheme:dark;padding:8px 10px}
+button{cursor:pointer;font-weight:600}
+button.primary{background:linear-gradient(135deg,var(--acc),#2563eb);border-color:transparent;color:#fff}
+button.ghost:hover,select:hover{border-color:#2c4470}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{padding:8px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--mut);font-size:13px;font-weight:600;cursor:pointer}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.range{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--mut);font-size:13px}
+.toggle{display:flex;gap:7px;align-items:center;color:var(--mut);font-size:13px;font-weight:600;cursor:pointer;user-select:none}
+.toggle input{accent-color:var(--acc);width:16px;height:16px;cursor:pointer}
+.banner{display:none;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.55}
+.banner.warn{display:block;background:#2b2105;border:1px solid #7a5b12;color:#fde68a}
+.banner.err{display:block;background:#2b0f16;border:1px solid #7f1d2e;color:#fecdd3}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:13px 14px;min-width:0}
+.card .label{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .value{font-size:22px;font-weight:800;margin-top:6px;letter-spacing:-.02em;white-space:nowrap}
+.card .hint{color:var(--mut);font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ok{color:var(--ok)} .bad{color:var(--bad)}
+.cols{display:grid;grid-template-columns:minmax(300px,5fr) minmax(340px,7fr);gap:14px;margin-bottom:14px}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.cols .panel{margin-bottom:0}
+.panel h2{font-size:15px;margin:0 0 4px}
+.panel .psub{color:var(--mut);font-size:12.5px;margin-bottom:12px}
+.funnel-row{display:grid;grid-template-columns:118px 1fr 86px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.funnel-row .stage{color:var(--mut);font-weight:600}
+.track{height:20px;background:#0a1428;border-radius:7px;overflow:hidden;position:relative}
+.fill{height:100%;border-radius:7px;background:linear-gradient(90deg,var(--acc),var(--acc2));min-width:2px;transition:width .35s}
+.funnel-row .fval{text-align:right;font-weight:700;white-space:nowrap}
+.funnel-row .fval small{display:block;color:var(--mut);font-weight:600;font-size:11px}
+.chartwrap{position:relative}
+canvas{width:100%;height:250px;display:block}
+.tooltip{position:absolute;pointer-events:none;background:#0b1528;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px;line-height:1.5;display:none;z-index:3;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.legend{display:flex;gap:16px;color:var(--mut);font-size:12px;margin-top:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bar-row{display:grid;grid-template-columns:minmax(110px,220px) 1fr auto;gap:12px;align-items:center;padding:6px 0;font-size:13px}
+.bar-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tracks{display:grid;gap:3px}.tracks .track{height:8px;border-radius:99px}.tracks .fill{border-radius:99px}
+.fill.spend{background:linear-gradient(90deg,#f59e0b,var(--orange))}
+.fill.rev{background:linear-gradient(90deg,#22c55e,#10b981)}
+.bar-row .vals{color:var(--mut);white-space:nowrap;font-size:12.5px;text-align:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:11px 11px 0 0;background:transparent;border:1px solid transparent;border-bottom:none;color:var(--mut);font-size:14px}
+.tab.on{background:var(--card2);border-color:var(--line);color:var(--txt)}
+.tablehead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:0 16px 16px 16px;background:linear-gradient(180deg,var(--card2),var(--card))}
+table{border-collapse:collapse;width:100%;min-width:1760px;font-size:13px}
+th,td{padding:10px 11px;text-align:right;border-bottom:1px solid rgba(29,44,77,.65);white-space:nowrap}
+th{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700;background:rgba(7,11,20,.4);cursor:pointer;user-select:none}
+th:hover{color:var(--txt)} th .arrow{color:var(--acc);font-size:10px}
+th:first-child,td:first-child{text-align:left;white-space:normal;min-width:250px}
+tbody tr:hover{background:rgba(47,123,255,.05)}
+tfoot td{font-weight:800;background:rgba(7,11,20,.45);border-top:2px solid var(--line);border-bottom:none}
+.cname{font-weight:650;word-break:break-word}
+.cmeta{color:var(--mut);font-size:11.5px;margin-top:2px;line-height:1.45}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;border:1px solid var(--line)}
+.badge.active{color:#4ade80;border-color:#14532d;background:rgba(34,197,94,.1)}
+.badge.paused{color:#fbbf24;border-color:#713f12;background:rgba(251,191,36,.08)}
+.badge.off{color:var(--mut)}.badge.bad{color:#f87171;border-color:#7f1d1d;background:rgba(239,68,68,.12)}.badge.warn{color:#fbbf24;border-color:#713f12;background:rgba(251,191,36,.1)}
+.actions{display:flex;gap:6px;justify-content:flex-end}
+.actions button{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.actions button:hover{border-color:var(--acc)}
+.empty{padding:38px 24px;text-align:center;color:var(--mut);line-height:1.6}
+.empty b{color:var(--txt);font-size:16px;display:block;margin-bottom:6px}
+.sale-row{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(29,44,77,.6);font-size:13.5px}
+.sale-row:last-child{border-bottom:none}
+.sale-row small{display:block;color:var(--mut);margin-top:2px}
+footer{color:var(--mut);font-size:12px;padding:16px 4px 0;text-align:center;line-height:1.6}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;vertical-align:-2px;margin-right:7px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+@media(max-width:900px){
+aside{display:none}
+.main{padding:16px 12px 24px}
+h1{font-size:20px}
+.grid{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+.card .value{font-size:18px}
+.funnel-row{grid-template-columns:92px 1fr 74px}
+.bar-row{grid-template-columns:1fr;gap:4px}.bar-row .vals{text-align:left}
+canvas{height:210px}
+}
+.bottombar{display:none}
+.ios-hint{display:none;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.55;background:#0b1d3a;border:1px solid #2456a6;color:#dbeafe}
+.ios-hint.show{display:block}
+@media(max-width:900px){
+.bottombar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;
+background:rgba(9,14,26,.96);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:4px}
+.bottombar button,.bottombar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+min-height:52px;border:none;background:transparent;color:var(--mut);text-decoration:none;
+font-size:11px;font-weight:700;border-radius:12px;padding:6px 2px;font-family:inherit;cursor:pointer}
+.bottombar .ico{font-size:19px;line-height:1}
+.bottombar .on{color:var(--txt);background:var(--card2)}
+.bottombar button:active,.bottombar a:active{background:var(--card2);color:var(--txt)}
+}
+@media(max-width:640px){
+html,body{overflow-x:hidden;max-width:100vw}
+body{background:var(--bg)}
+.layout{display:block;min-height:100dvh}
+.main{padding:calc(14px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));width:100%;max-width:100vw}
+header{flex-direction:column;align-items:stretch;gap:10px;margin-bottom:12px}
+h1{font-size:22px}
+.sub{font-size:12.5px;line-height:1.45}
+header .controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+header .controls select{grid-column:1/-1;width:100%;min-height:44px}
+header .controls button,header .controls .toggle{min-height:44px;justify-content:center}
+.toggle{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:9px 10px}
+.toolbar{flex-direction:column;align-items:stretch;gap:10px}
+.pills{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+margin:0 -12px;padding:2px 12px 6px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;min-height:40px;padding:9px 14px}
+.range{display:grid;grid-template-columns:1fr auto 1fr;gap:7px;align-items:center}
+.range>span:first-child{display:none}
+.range input[type=date]{width:100%;min-width:0;min-height:42px}
+.range button{grid-column:1/-1;min-height:42px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{padding:12px;border-radius:13px}
+.card .label{font-size:10px}
+.card .value{font-size:19px;white-space:normal;word-break:break-word}
+.card .hint{white-space:normal;line-height:1.35}
+.cols{grid-template-columns:minmax(0,1fr);gap:12px}
+.panel{padding:14px 12px;border-radius:14px;overflow:hidden}
+#funnel{width:100%}
+#funnel svg{width:100%;height:auto}
+canvas{height:190px}
+.bar-row{grid-template-columns:minmax(0,1fr);gap:4px}
+.bar-row .nm{white-space:normal;word-break:break-word}
+.bar-row .vals{text-align:left}
+.tablehead{flex-direction:column;align-items:stretch;gap:9px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.tab{min-height:44px;padding:9px 4px;border-radius:11px;border:1px solid var(--line);font-size:13.5px}
+.tab.on{border-color:var(--acc)}
+.tablehead .controls{display:grid;grid-template-columns:1fr 1.35fr;gap:8px;width:100%}
+.tablehead select,.tablehead input[type=search]{width:100%;min-width:0!important;min-height:44px}
+.tablewrap{border-radius:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{min-width:1500px;font-size:12.5px}
+th,td{padding:9px 9px}
+th:first-child,td:first-child{position:sticky;left:0;z-index:2;min-width:168px;max-width:190px;
+background:#101c36;box-shadow:8px 0 14px -10px rgba(0,0,0,.8)}
+thead th:first-child{z-index:3;background:#0b1428}
+tfoot td:first-child{background:#0b1428}
+.cname{font-size:12.5px;line-height:1.35}
+.cmeta{font-size:11px}
+.actions{gap:7px}
+.actions button{min-height:40px;min-width:58px;padding:8px 11px;font-size:12.5px}
+select,button,input[type=search],input[type=date]{font-size:16px}
+.pill,.tab,.actions button{font-size:13px}
+.sale-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+.sale-row b{text-align:right}
+footer{padding-bottom:8px}
+}
+@media(max-width:420px){
+.main{padding-left:10px;padding-right:10px}
+.pills{margin:0 -10px;padding-left:10px;padding-right:10px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.card{padding:11px 10px}
+.card .value{font-size:17.5px}
+h1{font-size:21px}
+header .controls{grid-template-columns:1fr 1fr}
+.tablehead .controls{grid-template-columns:1fr}
+canvas{height:175px}
+th:first-child,td:first-child{min-width:148px;max-width:168px}
+}
+@media(max-width:340px){
+.grid{grid-template-columns:1fr}
+header .controls{grid-template-columns:1fr}
+}
+.bell{position:relative;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:18px;border-radius:12px}
+.bell .dot-on{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:50%;background:var(--ok);display:none}
+.bell.on .dot-on{display:block}
+.notif-wrap{max-width:760px;margin:0 auto;display:grid;gap:14px}
+.notif-head h1{font-size:24px}
+.notif-status{display:flex;gap:14px;align-items:flex-start}
+.notif-status .big-ico{font-size:30px;line-height:1}
+.notif-status b{font-size:16px}
+.notif-status p{margin:4px 0 0;color:var(--mut);font-size:13.5px;line-height:1.55}
+.notif-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.notif-actions button{min-height:44px;padding:10px 16px}
+.notif-feedback{display:none;margin-top:12px;border-radius:11px;padding:11px 13px;font-size:13.5px;line-height:1.5;background:#0b1d3a;border:1px solid #2456a6;color:#dbeafe}
+.notif-feedback.show{display:block}
+.notif-feedback.err{background:#2b0f16;border-color:#7f1d2e;color:#fecdd3}
+.pref-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 2px;border-bottom:1px solid rgba(29,44,77,.65)}
+.pref-row:last-child{border-bottom:none}
+.pref-row .txt b{font-size:14.5px;display:block}
+.pref-row .txt small{color:var(--mut);font-size:12.5px;line-height:1.45;display:block;margin-top:2px}
+.pref-row.disabled{opacity:.45}
+.switch{position:relative;flex:0 0 auto;width:52px;height:30px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.switch .tr{position:absolute;inset:0;border-radius:999px;background:#26365c;border:1px solid var(--line);transition:.18s}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#cbd5e1;transition:.18s}
+.switch input:checked + .tr{background:var(--ok);border-color:var(--ok)}
+.switch input:checked + .tr::after{transform:translateX(22px);background:#fff}
+.switch input:disabled{cursor:not-allowed}
+.switch input:focus-visible + .tr{outline:2px solid var(--acc);outline-offset:2px}
+.horarios{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 22px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.quick button{min-height:40px}
+.saved-note{color:var(--mut);font-size:12.5px;min-height:18px}
+@media(max-width:640px){
+.notif-head h1{font-size:22px}
+.notif-actions{display:grid;grid-template-columns:1fr 1fr}
+.notif-actions .primary{grid-column:1/-1}
+.horarios{grid-template-columns:1fr 1fr;gap:0 14px}
+.pref-row{padding:13px 0}
+}
+@media(max-width:380px){.horarios{grid-template-columns:1fr}}
+header{align-items:center;margin-bottom:10px}
+h1{font-size:19px}
+header .controls{gap:6px}
+.icon-btn{width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:17px;border-radius:12px}
+.toolbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+.toolbar::-webkit-scrollbar{display:none}
+.toolbar>*{flex:0 0 auto}
+.toolbar .pills{flex-wrap:nowrap}
+.toolbar select{max-width:210px}
+body:not(.view-dashboard) header .controls .dash-only{display:none}
+body:not(.view-dashboard) #updated{display:none}
+.tablewrap{position:relative}
+.table-loading{position:absolute;inset:0;background:rgba(7,11,20,.55);display:none;place-items:center;z-index:5;border-radius:inherit;color:var(--txt);font-weight:700;font-size:14px}
+.tablewrap.loading .table-loading{display:grid}
+.tab .tab-spin{display:inline-block;width:11px;height:11px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:s .8s linear infinite;vertical-align:-1px;margin-left:6px}
+.page-wrap{max-width:860px;margin:0 auto;display:grid;gap:14px}
+.page-head h1{font-size:23px}
+.login-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:rgba(15,25,48,.55)}
+.login-card:last-child{margin-bottom:0}
+.login-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.login-top b{font-size:15.5px}
+.login-top small{display:block;color:var(--mut);margin-top:2px;font-size:12.5px}
+.login-actions{display:flex;gap:7px;flex-wrap:wrap}
+.login-actions button,.login-actions a{min-height:40px;padding:9px 13px;border-radius:10px;font-size:13px;font-weight:650;text-decoration:none;display:inline-flex;align-items:center}
+.btn-danger{background:transparent;border:1px solid #7f1d2e;color:#fda4af;cursor:pointer;font-family:inherit}
+.btn-danger:hover{background:rgba(251,113,133,.1)}
+.acc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.acc-chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--txt);background:rgba(7,11,20,.35)}
+.acc-chip small{color:var(--mut)}
+.utm-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:grid;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.field input{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14px;font-family:inherit;width:100%;min-width:0}
+.field input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.preset-row{display:flex;flex-wrap:wrap;gap:7px}
+.preset-row button{min-height:40px;padding:8px 13px;border-radius:999px}
+.preset-row button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.result-box{background:#0a1428;border:1px solid var(--line);border-radius:12px;padding:12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;word-break:break-all;white-space:pre-wrap}
+.copy-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.copy-row button{min-height:42px;padding:9px 15px}
+.note{border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;background:#2b2105;border:1px solid #7a5b12;color:#fde68a}
+.example{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:rgba(15,25,48,.5)}
+.example:last-child{margin-bottom:0}
+.example b{font-size:14px}
+.example p{color:var(--mut);font-size:13px;line-height:1.55;margin:5px 0 8px}
+.example code{display:block;font-size:12px;word-break:break-all;color:#bfdbfe;line-height:1.6}
+@media(max-width:640px){
+header{flex-direction:row;align-items:center}
+header .controls{display:flex;width:auto}
+h1{font-size:18px}
+.sub{font-size:11.5px}
+.toolbar{margin:0 -12px 12px;padding:2px 12px 6px;flex-direction:row;align-items:center}
+.toolbar .range{display:flex}
+.range>span:first-child{display:inline}
+.range button{grid-column:auto}
+.utm-grid{grid-template-columns:1fr}
+.login-actions{width:100%}
+.login-actions>*{flex:1;justify-content:center}
+.bottombar a,.bottombar button{font-size:10.5px}
+}
+.toolbar{flex-direction:column;align-items:stretch;gap:8px;overflow:visible;margin-bottom:10px}
+.toolbar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar-row .pills{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.toolbar-row .pills::-webkit-scrollbar{display:none}
+.range{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.range[hidden]{display:none}
+.range label{display:flex;align-items:center;gap:7px;color:var(--mut);font-size:13px}
+.range-chosen{color:var(--txt);font-size:13px;font-weight:600}
+@media(max-width:640px){
+.main{padding:calc(10px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))}
+header{flex-direction:row;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:10px}
+header>div:first-child{flex:1;min-width:0}
+h1{font-size:21px;margin:0}
+.sub{font-size:12px;line-height:1.35}
+header .controls{display:flex;width:auto;flex:0 0 auto;gap:8px}
+.toolbar{margin:0 0 10px;padding:0;flex-direction:column;align-items:stretch;gap:8px;overflow:visible}
+.toolbar-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar-row .pills{order:1;flex:1 1 100%;margin:0;padding:0}
+.toolbar-row #account{order:2;flex:1 1 auto;min-width:0;min-height:42px}
+.toolbar-row .toggle{order:3;min-height:42px;display:flex;align-items:center}
+.toolbar-row #export{order:4;min-height:42px}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.range label{flex-direction:column;align-items:stretch;gap:5px}
+.range input[type=date]{width:100%;min-width:0;min-height:44px}
+.range button{grid-column:1/-1;min-height:44px}
+.range-chosen{grid-column:1/-1;text-align:center}
+.range-chosen:empty{display:none}
+.banner{margin-bottom:10px}
+.grid{margin-bottom:10px}
+}
+.pixel-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:rgba(15,25,48,.55)}
+.pixel-card:last-child{margin-bottom:0}
+.pixel-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pixel-top b{font-size:15.5px}
+.pixel-top small{display:block;color:var(--mut);margin-top:2px;font-size:12.5px;line-height:1.5}
+.pixel-id{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:11px}
+.pixel-id code{background:#0a1428;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all}
+.pixel-id button{min-height:42px;padding:9px 15px}
+@media(max-width:640px){.bottombar a{font-size:9.5px;padding:6px 1px}.bottombar .ico{font-size:17px}.pixel-id code{flex:1}.pixel-id button{flex:1}}
+tbody tr.row-active{background:rgba(34,197,94,.045);box-shadow:inset 3px 0 0 rgba(34,197,94,.55)}
+tbody tr.row-active:hover{background:rgba(34,197,94,.08)}
+td .strong{font-weight:750}
+.entity-cards{display:none}
+.sales-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.sales-summary .ss{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+.sales-summary .ss small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.sales-summary .ss b{font-size:21px;display:block;margin-top:3px}
+.sales-filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.sales-filter .pill{cursor:pointer}
+.sale-row .sale-val{text-align:right;font-weight:750;white-space:nowrap}
+.sale-row .sale-val small{display:block;color:var(--mut);font-weight:400}
+@media(max-width:760px){
+.sales-summary{grid-template-columns:1fr 1fr}
+.tablewrap table{display:none}
+.tablewrap{overflow:visible;border:none;background:none}
+.entity-cards{display:grid;gap:10px}
+.ecard{border:1px solid var(--line);border-radius:15px;background:linear-gradient(180deg,var(--card2),var(--card));padding:13px 14px}
+.ecard.on{border-color:rgba(34,197,94,.45);box-shadow:inset 3px 0 0 rgba(34,197,94,.6)}
+.ecard .etop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ecard .ename{font-weight:700;font-size:14.5px;line-height:1.35;word-break:break-word}
+.ecard .emeta{color:var(--mut);font-size:11.5px;margin-top:2px;line-height:1.45}
+.ecard .eflow{display:flex;align-items:center;gap:8px;margin:11px 0 4px;font-size:15px;flex-wrap:wrap}
+.ecard .eflow .arrow{color:var(--mut)}
+.ecard .eflow b{font-size:16px}
+.ecard .egrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+.ecard .egrid small{display:block;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.ecard .egrid span{font-size:13.5px;font-weight:650}
+.ecard .actions{justify-content:flex-start;margin-top:12px;flex-wrap:wrap}
+.ecard .actions button{min-height:40px;padding:8px 14px}
+.empty{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+}
+.delta{font-size:11.5px;font-weight:700;margin-top:2px}.delta.ok{color:#4ade80}.delta.bad{color:#f87171}.delta.flat{color:var(--mut)}
+.hourly-panel{margin-top:14px}.hourly-svg{width:100%;height:auto;display:block}
+.alert-limit{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.alert-limit input{width:110px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:16px}
+.roas-card .roas-value{font-size:34px}.roas-good{background:linear-gradient(145deg,rgba(34,197,94,.22),rgba(34,197,94,.07));border-color:rgba(34,197,94,.55);box-shadow:0 0 0 1px rgba(34,197,94,.25),0 10px 28px rgba(34,197,94,.12)}.roas-good .label{color:#86efac}.roas-good .roas-value{color:#22c55e!important}.roas-bad{background:linear-gradient(145deg,rgba(239,68,68,.20),rgba(239,68,68,.06));border-color:rgba(239,68,68,.5);box-shadow:0 0 0 1px rgba(239,68,68,.22),0 10px 28px rgba(239,68,68,.10)}.roas-bad .label{color:#fca5a5}.roas-bad .roas-value{color:#ef4444!important}@media(min-width:821px){.tablewrap table{font-size:12px;min-width:1480px}.tablewrap th,.tablewrap td{padding:8px 7px}th:first-child,td:first-child{position:sticky;left:0;z-index:2;background:#0b1428;width:230px;min-width:230px;max-width:230px}th:nth-child(2),td:nth-child(2){position:sticky;left:230px;z-index:2;background:#0b1428;min-width:118px}th:last-child,td:last-child{position:sticky;right:0;z-index:2;background:#0b1428}thead th:first-child,thead th:nth-child(2),thead th:last-child{z-index:3}.card .sub{white-space:normal}}</style></head><body><div class="layout"><aside><div class="logo"><img src="/icons/icon-v3.png" alt="PH Tracker" style="width:42px;height:42px;border-radius:11px"><div><b>PH Tracker</b></div></div><nav><a class="on" href="#" data-view-link="dashboard">▦ Dashboard</a><a href="#vendas" data-view-link="vendas">💰 Vendas</a><a href="#conectar" data-view-link="conectar">⇄ Conectar</a><a href="#utms" data-view-link="utms">🏷️ UTMs</a><a href="#pixel" data-view-link="pixel">🎯 Pixel</a><a href="#notificacoes" data-view-link="notificacoes">🔔 Notificações</a></nav><h3>Contas conectadas</h3><div id="side-accounts"><div class="side-acc">Nenhuma conta conectada ainda.</div></div><div class="foot">Gasto e métricas vêm do Meta Ads. Vendas vêm do webhook da plataforma, do X1 no WhatsApp ou do pixel.</div></aside><div class="main"><header><div><h1 id="page-title">Dashboard</h1><div class="sub" id="updated"><span class="spin"></span>Carregando…</div></div><div class="controls"><button class="ghost icon-btn dash-only" id="refresh" type="button" title="Atualizar agora" aria-label="Atualizar agora">↻</button><button class="ghost bell" id="bell" type="button" title="Notificações" aria-label="Abrir notificações">🔔<span class="dot-on"></span></button></div></header><section id="view-dashboard"><div class="toolbar"><div class="toolbar-row"><div class="pills" id="periods"></div><select id="account" title="Conta de anúncio"><option value="">Todas as contas</option></select><label class="toggle" title="Recarrega os dados a cada 2 minutos"><input type="checkbox" id="auto" checked> Auto 2min</label><button class="ghost" id="export">Exportar CSV</button></div><div class="range" id="range-block" hidden><label>De <input type="date" id="since" title="Data inicial"></label><label>Até <input type="date" id="until" title="Data final"></label><button class="primary" id="apply-range">Aplicar</button><span class="range-chosen" id="range-chosen"></span></div></div><div class="banner" id="banner"></div><section class="grid" id="cards"></section><div class="cols"><section class="panel"><h2>Funil de conversão</h2><div class="psub">Etapas do período e taxa de passagem entre elas.</div><div id="funnel"></div></section><section class="panel"><h2 id="chart-title">Gasto × Faturamento por dia</h2><div class="psub" id="chart-sub">Barras: gasto do dia. Linha: faturamento do dia.</div><div class="chartwrap" id="chartwrap"><canvas id="chart"></canvas><div class="tooltip" id="tooltip"></div></div><div id="chart-bars"></div><div class="legend"><span><span class="dot" style="background:#f97316"></span>Gasto</span><span><span class="dot" style="background:#22c55e"></span>Faturamento</span></div></section></div><section class="panel hourly-panel" id="hourly-panel" hidden><h2>Por hora (hoje)</h2><div class="psub">Barras: gasto por hora. Linha: faturamento por hora (pixel + vendas do webhook pela hora de recebimento).</div><div id="hourly-chart"></div><div class="legend"><span><span class="dot" style="background:#f97316"></span>Gasto</span><span><span class="dot" style="background:#22c55e"></span>Faturamento</span></div></section><div class="tablehead"><div class="tabs" id="tabs"><button class="tab on" data-level="campaign">Campanhas</button><button class="tab" data-level="adset">Conjuntos</button><button class="tab" data-level="ad">Anúncios</button></div><div class="controls"><select id="status-filter" title="Filtrar por status"><option value="">Todas</option><option value="active">Ativas</option><option value="paused">Pausadas</option><option value="disapproved">Reprovadas</option><option value="preparing">Preparando / Em análise</option><option value="issues">Com problema</option><option value="delivery">Com entrega</option></select><input type="search" id="search" placeholder="Buscar…" style="min-width:190px"></div></div><div class="tablewrap" id="tablewrap"><div class="table-loading"><span><span class="spin"></span>Carregando…</span></div><table><thead><tr id="thead-row"></tr></thead><tbody id="rows"></tbody><tfoot id="tfoot"></tfoot></table><div class="empty" id="empty" style="display:none"></div><div class="entity-cards" id="entity-cards"></div></div></section><section id="view-vendas" style="display:none"><div class="page-wrap"><div class="page-head"><h1>💰 Vendas</h1><div class="sub">Vendas recebidas pelo webhook da plataforma e pelo X1 no WhatsApp, da mais nova para a mais antiga.</div></div><div class="sales-summary" id="sales-summary"></div><section class="panel"><div class="sales-filter" id="sales-filter"><button class="pill on" type="button" data-sales-filter="">Todas</button><button class="pill" type="button" data-sales-filter="approved">Aprovadas</button><button class="pill" type="button" data-sales-filter="pending">Pendentes</button><button class="ghost" type="button" id="sales-cleanup">Limpar pendentes sem valor</button><button class="ghost" type="button" id="sales-refresh" style="margin-left:auto">↻ Atualizar</button></div><div class="saved-note" id="sales-feedback" style="margin:6px 0"></div><div id="sales-list"><div class="empty"><b>Carregando…</b>Buscando as vendas recebidas.</div></div></section></div></section><section id="view-notificacoes" style="display:none"><div class="notif-wrap"><div class="notif-head"><h1>🔔 Notificações</h1><div class="sub">Escolha o que este aparelho recebe. As preferências valem só para este celular/computador e ficam salvas automaticamente.</div></div><section class="panel"><div class="notif-status"><div class="big-ico" id="notif-ico">🔕</div><div><b id="notif-status-title">Verificando…</b><p id="notif-status-detail">Conferindo a permissão e a inscrição deste aparelho.</p></div></div><div class="notif-actions"><button class="primary" id="notify-btn" type="button">Ativar notificações neste aparelho</button><button class="ghost" id="notify-test" type="button">Testar notificação</button><button class="ghost" id="notify-disable" type="button" style="display:none">Desativar neste aparelho</button></div><div class="notif-feedback" id="notif-feedback"></div><div class="ios-hint" id="ios-hint" style="margin-top:14px;margin-bottom:0">📲 <b>No iPhone:</b> toque em <b>Compartilhar</b> → <b>Adicionar à Tela de Início</b>, abra o PH Tracker pelo ícone novo e volte aqui para ativar. (Exige iOS 16.4 ou mais novo.)</div></section><section class="panel"><h2>Vendas</h2><div class="psub">Avisos na hora que a venda cai pelo webhook/checkout ou X1.</div><div class="pref-row"><div class="txt"><b>💰 Venda aprovada</b><small>Pagamento confirmado, com valor e produto.</small></div><label class="switch"><input type="checkbox" data-pref="approved" aria-label="Venda aprovada"><span class="tr"></span></label></div><div class="pref-row"><div class="txt"><b>⏳ Venda pendente</b><small>Boleto/Pix gerado aguardando pagamento.</small></div><label class="switch"><input type="checkbox" data-pref="pending" aria-label="Venda pendente"><span class="tr"></span></label></div></section><section class="panel"><h2>Texto da notificação</h2><div class="field"><label>Título venda aprovada</label><input data-msg="msg_approved_title" value="💰 Venda aprovada"></div><div class="field"><label>Texto venda aprovada</label><input data-msg="msg_approved_body" value="{valor} · {produto} · {origem}"></div><div class="field"><label>Título venda pendente</label><input data-msg="msg_pending_title" value="⏳ Venda pendente"></div><div class="field"><label>Texto venda pendente</label><input data-msg="msg_pending_body" value="{valor} · {produto} · {origem}"></div><div class="psub">Use {valor}, {produto} e {origem} onde quiser.</div><button class="primary" type="button" id="msg-save">Salvar notificações</button><div class="saved-note" id="msg-saved"></div></section><section class="panel"><h2>Alerta de gasto sem venda</h2><div class="psub">Avisa uma vez por campanha no dia quando ela gastar o limite sem vender.</div><div class="pref-row"><div class="txt"><b>⚠️ Gastando sem venda</b><small>Campanha ativa, gasto de hoje no limite e zero vendas.</small></div><label class="switch"><input type="checkbox" data-pref="spend_alert" aria-label="Alerta gasto sem venda"><span class="tr"></span></label></div><div class="alert-limit"><label for="spend-alert-limit">Limite de gasto (R$)</label><input id="spend-alert-limit" type="number" min="1" step="1" inputmode="decimal" value="20"></div></section><section class="panel"><h2>Resumos de ROI</h2><div class="psub" id="next-summary">Resumo do dia com gasto, faturamento, lucro, ROAS/ROI, vendas e CPA.</div><div class="pref-row"><div class="txt"><b>📊 Resumos de ROI</b><small>Liga ou desliga todos os horários abaixo de uma vez.</small></div><label class="switch"><input type="checkbox" data-pref="resumo" aria-label="Resumos de ROI"><span class="tr"></span></label></div><div class="horarios" id="horarios"><div class="pref-row" data-horario-row><div class="txt"><b>🌅 8h</b><small>Começo do dia</small></div><label class="switch"><input type="checkbox" data-horario="oito" aria-label="Resumo das 8h"><span class="tr"></span></label></div><div class="pref-row" data-horario-row><div class="txt"><b>☀️ 10h</b><small>Manhã</small></div><label class="switch"><input type="checkbox" data-horario="manha" aria-label="Resumo das 10h"><span class="tr"></span></label></div><div class="pref-row" data-horario-row><div class="txt"><b>📊 12h</b><small>Meio-dia</small></div><label class="switch"><input type="checkbox" data-horario="meio-dia" aria-label="Resumo do meio-dia"><span class="tr"></span></label></div><div class="pref-row" data-horario-row><div class="txt"><b>📈 16h</b><small>Tarde</small></div><label class="switch"><input type="checkbox" data-horario="quatro" aria-label="Resumo das 16h"><span class="tr"></span></label></div><div class="pref-row" data-horario-row><div class="txt"><b>🌙 21h</b><small>Noite</small></div><label class="switch"><input type="checkbox" data-horario="noite" aria-label="Resumo das 21h"><span class="tr"></span></label></div><div class="pref-row" data-horario-row><div class="txt"><b>🏁 23h</b><small>Fechamento do dia</small></div><label class="switch"><input type="checkbox" data-horario="fechamento" aria-label="Fechamento do dia às 23h"><span class="tr"></span></label></div></div></section><section class="panel"><h2>Ações rápidas</h2><div class="psub">Ajusta todas as chaves de uma vez.</div><div class="quick"><button class="ghost" id="prefs-all-on" type="button">Ativar tudo</button><button class="ghost" id="prefs-all-off" type="button">Pausar tudo</button><button class="ghost" id="prefs-sales-only" type="button">Só vendas</button></div><div class="saved-note" id="prefs-saved" style="margin-top:10px"></div></section></div></section><section id="view-conectar" style="display:none"><div class="page-wrap"><div class="page-head"><h1>⇄ Conectar Facebook</h1><div class="sub">Conecte um ou mais logins do Facebook. Cada login traz todas as contas de anúncio e BMs que ele acessa — pessoais e de empresas. Se a mesma conta vier por dois logins, ela entra uma vez só, sem duplicar gasto.</div></div><section class="panel"><h2>Logins conectados</h2><div class="psub" id="connections-sub">Carregando…</div><div id="connections-list"></div><div class="copy-row"><a class="primary" id="connect-another" href="/auth/meta/start" style="text-decoration:none;display:inline-flex;align-items:center;padding:11px 17px;border-radius:10px;font-weight:700">+ Conectar outro Facebook</a></div><div class="saved-note" id="connections-feedback" style="margin-top:10px"></div></section><section class="panel"><h2>🧾 Vendas da plataforma (webhook)</h2><div class="psub">É esta URL que faz a <b>venda pendente e a aprovada</b> notificarem no seu celular e casarem com a campanha certa (pelo <b>utm_campaign</b> do anúncio — monte na aba <b>UTMs</b>). Sem colar ela na plataforma de checkout, nenhuma notificação de venda dispara.</div><div class="field"><label>URL do webhook (segredo escondido na tela)</label><div class="result-box" id="webhook-masked">Carregando…</div></div><div class="copy-row"><button class="primary" type="button" id="copy-webhook">Copiar URL do webhook</button><button class="ghost" type="button" id="webhook-test">Enviar venda de teste</button></div><div class="saved-note" id="webhook-status" style="margin-top:10px">Conferindo se já chegou alguma venda por webhook…</div><div class="saved-note" id="webhook-feedback" style="margin-top:6px"></div><div class="psub" style="margin:14px 0 0;line-height:1.65"><b>Como ligar (Braip, Kiwify, Hotmart ou outra):</b><br>1. Toque em <b>Copiar URL do webhook</b> acima.<br>2. Na plataforma de checkout, abra a área de <b>webhooks / postback / integrações</b> do produto.<br>3. Cole a URL e marque os eventos de <b>venda pendente</b> (boleto/Pix gerado) e <b>venda aprovada/paga</b>. Salve.<br>4. Confira se os anúncios estão com UTM (aba <b>UTMs</b>), para a venda cair na campanha certa.<br>⚠️ A URL copiada leva um segredo dentro dela: cole só na plataforma, não mande print nem compartilhe. A mesma URL serve para o bot do X1 no WhatsApp. A <b>venda de teste</b> só dispara a notificação — não entra nas métricas.</div></section><section class="panel"><h2>Como funciona</h2><div class="psub" style="margin-bottom:0;line-height:1.65">
+• Ao conectar, o Facebook pede para você autorizar e escolher as empresas/contas. Entram as contas daquele login.<br>
+• Para conectar outra pessoa/conta, saia do Facebook atual (ou use uma janela anônima), entre com o outro login e toque em <b>Conectar outro Facebook</b>.<br>
+• <b>Reconectar</b> renova o acesso do mesmo login (o token dura cerca de 60 dias).<br>
+• <b>Desconectar</b> remove só aquele login deste painel; não mexe nas campanhas nem no Facebook da pessoa.</div></section></div></section><section id="view-utms" style="display:none"><div class="page-wrap"><div class="page-head"><h1>🏷️ Gerador de UTMs</h1><div class="sub">Monte os parâmetros para colar no anúncio (campo “Parâmetros de URL” do Meta Ads) ou no link da página. É isso que marca de qual campanha veio cada venda aqui no painel.</div></div><section class="panel"><h2>UTM pronta</h2><div class="result-box" id="utm-ready">utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign={{campaign.id}}&amp;utm_content={{ad.id}}&amp;utm_term={{adset.id}}</div><div class="copy-row" style="margin-top:12px"><button class="primary" type="button" id="copy-utm-ready" style="font-size:16px;padding:14px 22px">📋 Copiar UTM</button></div><div class="saved-note" id="utm-ready-feedback" style="margin-top:10px"></div></section><section class="panel"><h2>Presets rápidos do Meta Ads</h2><div class="psub">Usam os parâmetros dinâmicos do Meta: ele troca sozinho pelo nome/ID real de cada campanha, conjunto e anúncio.</div><div class="preset-row" id="utm-presets"><button class="ghost" type="button" data-utm-preset="nome">Campanha pelo nome</button><button class="ghost" type="button" data-utm-preset="id">Campanha pelo ID</button><button class="ghost" type="button" data-utm-preset="completo">Completo (nome + IDs)</button><button class="ghost" type="button" data-utm-preset="x1">X1 WhatsApp</button><button class="ghost" type="button" data-utm-preset="limpar">Limpar</button></div></section><section class="panel"><h2>Parâmetros</h2><div class="psub">Os últimos valores ficam salvos neste aparelho.</div><div class="utm-grid"><div class="field full"><label for="utm-url">URL da página (opcional)</label><input id="utm-url" type="url" inputmode="url" placeholder="https://suapagina.com.br/oferta"></div><div class="field"><label for="utm-source">utm_source</label><input id="utm-source" placeholder="facebook"></div><div class="field"><label for="utm-medium">utm_medium</label><input id="utm-medium" placeholder="cpc"></div><div class="field"><label for="utm-campaign">utm_campaign</label><input id="utm-campaign" placeholder="{{campaign.name}}"></div><div class="field"><label for="utm-content">utm_content</label><input id="utm-content" placeholder="{{ad.name}}"></div><div class="field"><label for="utm-term">utm_term</label><input id="utm-term" placeholder="{{adset.name}}"></div></div></section><section class="panel"><h2>Resultado</h2><div class="psub">Cole os <b>parâmetros</b> no campo “Parâmetros de URL” do anúncio, ou use a <b>URL completa</b> como link de destino.</div><div class="field"><label>Só os parâmetros (para o Meta Ads)</label><div class="result-box" id="utm-params-out">—</div></div><div class="copy-row"><button class="primary" type="button" id="copy-params">Copiar parâmetros</button></div><div class="field" style="margin-top:16px"><label>URL completa</label><div class="result-box" id="utm-url-out">—</div></div><div class="copy-row"><button class="ghost" type="button" id="copy-url">Copiar URL completa</button></div><div class="saved-note" id="utm-feedback" style="margin-top:10px"></div></section><div class="note">⚠️ Para a venda casar com o gasto aqui no painel, o <b>utm_campaign</b> precisa bater com o <b>nome ou o ID da campanha</b> no Meta Ads. Por isso os presets usam <b>{{campaign.name}}</b> ou <b>{{campaign.id}}</b> — não digite o nome na mão se for renomear a campanha depois.</div><section class="panel"><h2>Exemplos prontos</h2><div class="psub">Toque num preset acima para aplicar, ou copie daqui.</div><div class="example"><b>Campanha pelo nome</b><p>Mais fácil de ler nos relatórios. Se renomear a campanha, vendas antigas continuam com o nome antigo.</p><code>utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign={{campaign.name}}&amp;utm_content={{ad.name}}&amp;utm_term={{adset.name}}</code></div><div class="example"><b>Campanha pelo ID</b><p>Não quebra se renomear. O painel casa pelo ID da campanha.</p><code>utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign={{campaign.id}}&amp;utm_content={{ad.id}}</code></div><div class="example"><b>X1 WhatsApp</b><p>Para anúncio de clique para o WhatsApp: marca a origem e a campanha; a venda do Pix no funil entra nos cards X1 do painel.</p><code>utm_source=facebook&amp;utm_medium=cpc&amp;utm_campaign={{campaign.name}}&amp;utm_content={{ad.name}}</code></div></section></div></section><section id="view-pixel" style="display:none"><div class="page-wrap"><div class="page-head"><h1>🎯 Pixel do Facebook</h1><div class="sub">O pixel é o código que vai na sua página e no checkout da plataforma. É ele que avisa o Meta quando alguém visita, inicia o checkout e compra — para o Meta marcar a venda e otimizar a campanha.</div></div><section class="panel"><h2>Seus pixels</h2><div class="psub" id="pixels-sub">Carregando…</div><div id="pixels-list"></div><div class="saved-note" id="pixel-feedback" style="margin-top:10px"></div><div class="copy-row"><button class="ghost" type="button" id="pixels-refresh">↻ Atualizar lista</button></div></section><section class="panel"><h2>Como colocar na plataforma</h2><div class="psub" style="margin-bottom:0;line-height:1.7">
+1. Toque em <b>Copiar ID</b> no pixel que você quer usar.<br>
+2. Na plataforma de checkout/página, abra <b>integrações / pixel do Facebook</b> do produto ou da página.<br>
+3. Cole o <b>ID do pixel</b> e salve. Se a plataforma pedir também um token da API de Conversões, gere no Gerenciador de Eventos do Meta e cole lá — nunca mande esse token por print ou chat.<br>
+4. Confira no <b>Gerenciador de Eventos</b> se estão chegando os eventos <b>PageView</b> (visita), <b>InitiateCheckout</b> (checkout iniciado) e <b>Purchase</b> (compra). O “último disparo” aqui em cima mostra se o pixel está vivo.</div></section><div class="note">⚠️ Pixel sozinho <b>atrasa e às vezes falha</b> (bloqueador, navegador fechado, iPhone). Ele serve para o Meta otimizar a campanha. Para a venda cair <b>na hora, na campanha certa e com notificação</b>, o certo é <b>webhook + UTM</b>: monte as UTMs na aba <b>UTMs</b> e cole a URL do webhook da aba <b>Conectar</b> na plataforma. Um não substitui o outro — use os dois.</div></div></section><footer>Nenhum número aqui é inventado: sem conta conectada ou sem entrega, fica zerado.<br>
+Pausar, ativar e mudar orçamento mexem na campanha de verdade, sempre pedindo confirmação antes.</footer></div><nav class="bottombar" aria-label="Navegação"><a href="#" class="on" data-view-link="dashboard"><span class="ico">▦</span>Dashboard</a><a href="#vendas" data-view-link="vendas"><span class="ico">💰</span>Vendas</a><a href="#conectar" data-view-link="conectar"><span class="ico">⇄</span>Conectar</a><a href="#utms" data-view-link="utms"><span class="ico">🏷️</span>UTMs</a><a href="#pixel" data-view-link="pixel"><span class="ico">🎯</span>Pixel</a><a href="#notificacoes" data-view-link="notificacoes"><span class="ico">🔔</span>Notificações</a></nav></div><script>
+"use strict";
+const $ = id => document.getElementById(id);
+const brl = v => (Number(v) || 0).toLocaleString("pt-BR", {style:"currency", currency:"BRL"});
+const num = v => Math.round(Number(v) || 0).toLocaleString("pt-BR");
+const pct = v => (Number(v) || 0).toFixed(2).replace(".", ",") + "%";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PERIODS = [["today","Hoje"],["yesterday","Ontem"],["last_7d","7 dias"],["last_14d","14 dias"],["last_30d","30 dias"],["maximum","Todo o período"]];
+const LEVEL_LABEL = {campaign:"Campanha", adset:"Conjunto", ad:"Anúncio"};
+let preset = "today", level = "campaign", customRange = null, data = null;
+let sortKey = "spend", sortDir = -1, autoTimer = null, loading = false;
+$("periods").innerHTML = PERIODS.map(([v,l]) =>
+`<button class="pill${v === preset ? " on" : ""}" data-preset="${v}">${l}</button>`).join("") +
+`<button class="pill" id="custom-pill" type="button">📅 Personalizado</button>`;
+$("periods").addEventListener("click", e => {
+if (e.target.closest("#custom-pill")) {
+const blk = $("range-block"); blk.hidden = !blk.hidden;
+if (!blk.hidden && !$("since").value) { const t = new Date(); $("until").value = t.toISOString().slice(0,10); t.setDate(t.getDate()-6); $("since").value = t.toISOString().slice(0,10); }
+return;
+}
+const b = e.target.closest("[data-preset]"); if (!b) return;
+preset = b.dataset.preset; customRange = null;
+$("range-block").hidden = true; $("range-chosen").textContent = "";
+const cp = $("custom-pill"); if (cp) { cp.classList.remove("on"); cp.textContent = "📅 Personalizado"; }
+$("periods").querySelectorAll("[data-preset]").forEach(p => p.classList.toggle("on", p.dataset.preset === preset));
+load();
+});
+$("apply-range").onclick = () => {
+const since = $("since").value, until = $("until").value;
+if (!since || !until) { alert("Escolha a data inicial e a data final."); return; }
+if (since > until) { alert("A data inicial precisa ser antes da data final."); return; }
+customRange = {since, until};
+$("periods").querySelectorAll("[data-preset]").forEach(p => p.classList.remove("on"));
+const fmt = d => d.split("-").reverse().join("/");
+$("range-chosen").textContent = "Período: " + fmt(since) + " até " + fmt(until);
+const cp = $("custom-pill"); if (cp) { cp.classList.add("on"); cp.textContent = "📅 " + fmt(since) + " – " + fmt(until); }
+load();
+};
+$("tabs").addEventListener("click", e => {
+const b = e.target.closest("[data-level]"); if (!b || b.dataset.level === level) return;
+level = b.dataset.level;
+$("tabs").querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.level === level));
+$("tablewrap").scrollLeft = 0;
+load();
+});
+function accountRows(){
+if (!data) return [];
+const acc = $("account").value;
+return (data.campaigns || []).filter(c => !acc || c.account_id === acc);
+}
+function visibleRows(){
+const q = $("search").value.trim().toLowerCase();
+const st = $("status-filter").value;
+const rows = accountRows().filter(c => {
+if (q && !String(c.entity_name || "").toLowerCase().includes(q)
+&& !String(c.campaign_name || "").toLowerCase().includes(q)) return false;
+if (st === "active" && c.effective_status !== "ACTIVE") return false;
+if (st === "paused" && !((c.effective_status === "PAUSED" || c.effective_status === "CAMPAIGN_PAUSED" || c.effective_status === "ADSET_PAUSED") || (!c.effective_status && c.status === "PAUSED"))) return false;
+if (st === "disapproved" && c.effective_status !== "DISAPPROVED") return false;
+if (st === "preparing" && !["IN_PROCESS","PENDING_REVIEW","PREAPPROVED"].includes(c.effective_status)) return false;
+if (st === "issues" && c.effective_status !== "WITH_ISSUES") return false;
+if (st === "delivery" && !c.has_delivery) return false;
+return true;
+});
+const val = c => sortKey === "entity_name" ? String(c.entity_name || "").toLowerCase()
+: sortKey === "ticket" ? (c.sales ? c.revenue / c.sales : 0)
+: Number(c[sortKey]) || 0;
+return rows.sort((a,b) => {
+const va = val(a), vb = val(b);
+return (va < vb ? -1 : va > vb ? 1 : 0) * sortDir;
+});
+}
+function sumRows(rows){
+const keys = ["spend","revenue","sales","impressions","reach","clicks","link_clicks",
+"landing_page_views","add_to_cart","initiate_checkout","leads","conversations"];
+const t = {}; keys.forEach(k => t[k] = 0);
+rows.forEach(r => keys.forEach(k => t[k] += Number(r[k]) || 0));
+return derive(t);
+}
+function derive(t){
+t.profit = t.revenue - t.spend;
+t.roas = t.spend ? t.revenue / t.spend : 0;
+t.cpa = t.sales ? t.spend / t.sales : 0;
+t.ticket = t.sales ? t.revenue / t.sales : 0;
+t.margin = t.revenue ? t.profit / t.revenue * 100 : 0;
+t.ctr = t.impressions ? t.clicks / t.impressions * 100 : 0;
+t.cpc = t.clicks ? t.spend / t.clicks : 0;
+t.cpm = t.impressions ? t.spend / t.impressions * 1000 : 0;
+return t;
+}
+function dashboardTotals(){
+if (!$("account").value) {
+const t = {...(data.totals || {})};
+["spend","revenue","sales","impressions","reach","clicks","link_clicks","landing_page_views",
+"add_to_cart","initiate_checkout","leads","conversations","x1_sales","x1_revenue"]
+.forEach(k => t[k] = Number(t[k]) || 0);
+return derive(t);
+}
+const t = sumRows(accountRows());
+t.x1_sales = Number(data.totals?.x1_sales) || 0;
+t.x1_revenue = Number(data.totals?.x1_revenue) || 0;
+return t;
+}
+let yesterdayData = null;
+function yesterdayTotals(){
+if (!yesterdayData || preset !== "today" || customRange) return null;
+if (!$("account").value) {
+const t = {...(yesterdayData.totals || {})};
+["spend","revenue","sales"].forEach(k => t[k] = Number(t[k]) || 0);
+return derive(t);
+}
+return sumRows((yesterdayData.campaigns || []).filter(c => c.account_id === $("account").value));
+}
+function deltaHtml(key, cur, prev, invert){
+if (prev == null || cur == null) return "";
+if (!prev && !cur) return `<div class="delta flat">— vs ontem</div>`;
+if (!prev) return `<div class="delta ${invert ? "bad" : "ok"}">↑ novo vs ontem</div>`;
+const change = (cur - prev) / Math.abs(prev) * 100;
+if (Math.abs(change) < 0.05) return `<div class="delta flat">— 0% vs ontem</div>`;
+const good = invert ? change < 0 : change > 0;
+return `<div class="delta ${good ? "ok" : "bad"}">${change > 0 ? "↑" : "↓"} ${Math.abs(change).toFixed(Math.abs(change) >= 10 ? 0 : 1).replace(".", ",")}% vs ontem</div>`;
+}
+function statusLabel(c){
+const st = c.effective_status || c.status || "";
+const map = {ACTIVE:"Ativa",PAUSED:"Pausada",IN_PROCESS:"Preparando",PENDING_REVIEW:"Em análise",PREAPPROVED:"Pré-aprovada",PENDING_BILLING_INFO:"Aguardando pagamento",CAMPAIGN_PAUSED:"Campanha pausada",ADSET_PAUSED:"Conjunto pausado",ARCHIVED:"Arquivada",DELETED:"Excluída",DISAPPROVED:"Reprovada",WITH_ISSUES:"Com problema"};
+return map[st] || st || "Sem status";
+}
+function renderCards(t){
+const y = null;
+const cards = [
+["Gasto", brl(t.spend), "", "investimento no Meta", y && deltaHtml("spend", t.spend, y.spend, true)],
+["Faturamento", brl(t.revenue), "", num(t.sales) + " vendas", y && deltaHtml("revenue", t.revenue, y.revenue, false)],
+["Lucro", brl(t.profit), t.profit >= 0 ? "ok" : "bad", "faturamento − gasto", y && deltaHtml("profit", t.profit, y.profit, false)],
+["ROAS", t.roas ? t.roas.toFixed(2).replace(".", ",") + "x" : "—", (t.roas >= 1 ? "ok" : t.roas ? "bad" : "") + " roas-value", "retorno sobre o gasto", "", "roas-card " + (t.roas >= 1 ? "roas-good" : t.roas ? "roas-bad" : "roas-none")],
+["Vendas", num(t.sales), "", "webhook, X1 ou pixel", y && deltaHtml("sales", t.sales, y.sales, false)],
+["CPA", t.cpa ? brl(t.cpa) : "—", "", "custo por venda", y && deltaHtml("cpa", t.cpa, y.cpa, true)],
+["Ticket médio", t.ticket ? brl(t.ticket) : "—", "", "faturamento ÷ vendas"],
+["Margem", t.revenue ? pct(t.margin) : "—", t.margin >= 0 ? "ok" : "bad", "lucro ÷ faturamento"],
+["Impressões", num(t.impressions), "", "vezes que o anúncio apareceu"],
+["Alcance", num(t.reach), "", "pessoas alcançadas"],
+["Cliques", num(t.clicks), "", "todos os cliques"],
+["CPC", t.cpc ? brl(t.cpc) : "—", "", "custo por clique"],
+["CPM", t.cpm ? brl(t.cpm) : "—", "", "custo por mil impressões"],
+["CTR", t.ctr ? pct(t.ctr) : "—", "", "cliques ÷ impressões"],
+["Cliques no link", num(t.link_clicks), "", "cliques que saem do anúncio"],
+["Page views", num(t.landing_page_views), "", "visualizações da página"],
+["Add to cart", num(t.add_to_cart), "", "adições ao carrinho"],
+["Checkout iniciado", num(t.initiate_checkout), "", "inícios de checkout"],
+["Conversas", num(t.conversations), "", "conversas iniciadas"],
+["Leads", num(t.leads), "", "cadastros gerados"],
+["Vendas X1", num(t.x1_sales), "", "Pix confirmado no WhatsApp"],
+["Faturamento X1", brl(t.x1_revenue), "", "principal + kit extra"],
+];
+$("cards").innerHTML = cards.map(([l,v,c,h,d,extra]) =>
+`<div class="card ${extra || ""}"><div class="label" title="${esc(l)}">${esc(l)}</div><div class="value ${c}">${v}</div><div class="hint">${esc(h)}</div>${d || ""}</div>`).join("");
+}
+function renderFunnel(t){
+const stages = [
+["Impressões", t.impressions, "#2563eb"],
+["Cliques no link", t.link_clicks, "#2f7bff"],
+["Page views", t.landing_page_views, "#7c3aed"],
+["Checkout iniciado", t.initiate_checkout, "#f59e0b"],
+["Vendas", t.sales, "#22c55e"],
+];
+const max = Math.max(1, ...stages.map(s => s[1]));
+const W = 560, rowH = 52, gap = 6, H = stages.length * (rowH + gap);
+const widthFor = v => Math.max(90, Math.sqrt(v / max) * (W - 170));
+let y = 0;
+const parts = stages.map(([label, v, color], i) => {
+const wTop = widthFor(v);
+const next = stages[i + 1];
+const wBot = next ? widthFor(next[1]) : Math.max(60, wTop * 0.72);
+const cx = 210;
+const x1 = cx - wTop / 2, x2 = cx + wTop / 2;
+const x3 = cx + wBot / 2, x4 = cx - wBot / 2;
+const prev = i ? stages[i - 1][1] : 0;
+const rate = i ? (prev ? pct(v / prev * 100) : "—") : "100%";
+const drop = i && prev ? pct((1 - v / prev) * 100) + " de queda" : "topo do funil";
+const seg = `<polygon points="${x1},${y} ${x2},${y} ${x3},${y + rowH} ${x4},${y + rowH}" fill="${color}" opacity="0.92" rx="4"/><text x="${cx}" y="${y + rowH / 2 - 2}" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">${label}</text><text x="${cx}" y="${y + rowH / 2 + 16}" text-anchor="middle" fill="rgba(255,255,255,.92)" font-size="13">${num(v)}</text><text x="${cx + (W - 170) / 2 + 18}" y="${y + rowH / 2 - 2}" fill="#eef3fc" font-size="14" font-weight="700">${rate}</text><text x="${cx + (W - 170) / 2 + 18}" y="${y + rowH / 2 + 16}" fill="#8fa3c4" font-size="11.5">${i ? "da etapa anterior" : drop}</text>
+${i ? `<text x="${cx + (W - 170) / 2 + 18}" y="${y + rowH / 2 + 30}" fill="#8fa3c4" font-size="11">${drop}</text>` : ""}`;
+y += rowH + gap;
+return seg;
+}).join("");
+$("funnel").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="Funil de conversão">${parts}</svg>`;
+}
+let chartPoints = [];
+function renderChart(){
+const series = (data.series || []).filter(s => s && s.date);
+const canvas = $("chart"), bars = $("chart-bars"), tip = $("tooltip");
+tip.style.display = "none"; chartPoints = [];
+if (series.length > 1) {
+$("chart-title").textContent = "Gasto × Faturamento por dia";
+$("chart-sub").textContent = "Barras: gasto do dia. Linha: faturamento do dia. Passe o mouse para ver os valores.";
+bars.innerHTML = ""; canvas.style.display = "block";
+drawSeries(canvas, series);
+} else {
+$("chart-title").textContent = "Gasto × Faturamento por " + LEVEL_LABEL[level].toLowerCase();
+$("chart-sub").textContent = "Top " + LEVEL_LABEL[level].toLowerCase() + "s do período selecionado.";
+canvas.style.display = "none";
+const top = [...accountRows()]
+.sort((a,b) => Math.max(b.spend||0,b.revenue||0) - Math.max(a.spend||0,a.revenue||0)).slice(0,8);
+const max = Math.max(0, ...top.flatMap(c => [c.spend||0, c.revenue||0]));
+bars.innerHTML = top.length && max > 0 ? top.map(c => `
+<div class="bar-row"><div class="nm" title="${esc(c.entity_name)}">${esc(c.entity_name)}</div><div class="tracks"><div class="track"><div class="fill spend" style="width:${(c.spend||0)/max*100}%"></div></div><div class="track"><div class="fill rev" style="width:${(c.revenue||0)/max*100}%"></div></div></div><div class="vals">${brl(c.spend)} → ${brl(c.revenue)}</div></div>`).join("")
+: `<div class="empty" style="padding:22px"><b>Sem dados no período</b>Assim que houver entrega, o gráfico aparece aqui.</div>`;
+}
+}
+function drawSeries(canvas, series){
+const dpr = window.devicePixelRatio || 1;
+const W = canvas.clientWidth || canvas.parentElement.clientWidth || 600;
+const H = 250;
+canvas.width = W * dpr; canvas.height = H * dpr;
+const ctx = canvas.getContext("2d");
+ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
+const padL = 8, padR = 8, padT = 14, padB = 26;
+const iw = W - padL - padR, ih = H - padT - padB;
+const max = Math.max(0.01, ...series.flatMap(s => [Number(s.spend)||0, Number(s.revenue)||0])) * 1.12;
+const step = iw / series.length;
+const barW = Math.min(34, Math.max(4, step * 0.52));
+const y = v => padT + ih - (v / max) * ih;
+ctx.strokeStyle = "rgba(143,163,196,.16)"; ctx.lineWidth = 1;
+ctx.fillStyle = "#8fa3c4"; ctx.font = "10.5px system-ui"; ctx.textAlign = "left";
+for (let i = 0; i <= 3; i++) {
+const gy = padT + ih * i / 3;
+ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+ctx.fillText(brl(max * (1 - i / 3)), padL + 2, gy - 3);
+}
+chartPoints = series.map((s, i) => {
+const cx = padL + step * i + step / 2;
+const spend = Number(s.spend) || 0, revenue = Number(s.revenue) || 0;
+ctx.fillStyle = "#f97316";
+const bh = Math.max(spend ? 2 : 0, (spend / max) * ih);
+ctx.beginPath();
+ctx.roundRect(cx - barW / 2, padT + ih - bh, barW, bh, [4,4,0,0]);
+ctx.fill();
+return {cx, date:s.date, spend, revenue, sales:Number(s.sales)||0};
+});
+ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 2.4; ctx.beginPath();
+chartPoints.forEach((p, i) => i ? ctx.lineTo(p.cx, y(p.revenue)) : ctx.moveTo(p.cx, y(p.revenue)));
+ctx.stroke();
+ctx.fillStyle = "#22c55e";
+chartPoints.forEach(p => { ctx.beginPath(); ctx.arc(p.cx, y(p.revenue), 3.4, 0, Math.PI * 2); ctx.fill(); });
+ctx.fillStyle = "#8fa3c4"; ctx.textAlign = "center";
+const every = Math.ceil(series.length / Math.max(2, Math.floor(iw / 74)));
+chartPoints.forEach((p, i) => {
+if (i % every && i !== chartPoints.length - 1) return;
+const d = String(p.date).slice(5).split("-").reverse().join("/");
+ctx.fillText(d, p.cx, H - 8);
+});
+}
+$("chart").addEventListener("mousemove", e => {
+if (!chartPoints.length) return;
+const rect = $("chart").getBoundingClientRect();
+const x = e.clientX - rect.left;
+let best = chartPoints[0];
+chartPoints.forEach(p => { if (Math.abs(p.cx - x) < Math.abs(best.cx - x)) best = p; });
+const tip = $("tooltip");
+const d = String(best.date).split("-").reverse().join("/");
+tip.innerHTML = `<b>${esc(d)}</b><br><span style="color:#fb923c">Gasto ${brl(best.spend)}</span><br><span style="color:#4ade80">Faturamento ${brl(best.revenue)}</span><br>${num(best.sales)} vendas`;
+tip.style.display = "block";
+tip.style.left = Math.min(Math.max(best.cx - 60, 0), rect.width - 150) + "px";
+tip.style.top = "8px";
+});
+$("chart").addEventListener("mouseleave", () => $("tooltip").style.display = "none");
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => data && renderChart(), 180); });
+const COLUMNS = [
+["entity_name", () => LEVEL_LABEL[level], c => {
+const parent = level === "ad" ? [c.campaign_name, c.adset_name].filter(Boolean).join(" › ")
+: level === "adset" ? c.campaign_name : "";
+const meta = [c.account_name, c.business_name, parent].filter(Boolean).join(" · ");
+return `<div class="cname">${esc(c.entity_name)}</div><div class="cmeta">${esc(meta)}${c.has_delivery === false ? " · sem entrega no período" : ""}</div>`;
+}],
+["effective_status", () => "Status", c => {
+const st=c.effective_status||c.status||"";
+if (st==="DISAPPROVED"||st==="WITH_ISSUES") return `<span class="badge bad">${esc(statusLabel(c))}</span>`;
+if (st==="IN_PROCESS"||st==="PENDING_REVIEW"||st==="PREAPPROVED"||st==="PENDING_BILLING_INFO") return `<span class="badge warn">${esc(statusLabel(c))}</span>`;
+if (st === "ACTIVE") return `<span class="badge active">Ativa</span>`;
+if (st === "PAUSED" || st === "CAMPAIGN_PAUSED" || st === "ADSET_PAUSED") return `<span class="badge paused">${esc(statusLabel(c))}</span>`;
+return `<span class="badge off">${esc(statusLabel(c))}</span>`;
+}],
+["daily_budget", () => "Orçamento/dia", c => c.daily_budget ? brl(c.daily_budget)
+: c.lifetime_budget ? brl(c.lifetime_budget) + " total" : "—"],
+["spend", () => "Gasto", c => `<span class="strong">${brl(c.spend)}</span>`],
+["sales", () => "Vendas", c => num(c.sales)],
+["revenue", () => "Faturamento", c => `<span class="strong">${brl(c.revenue)}</span>`],
+["profit", () => "Lucro", c => `<span class="${(c.profit||0) >= 0 ? "ok" : "bad"} strong">${brl(c.profit)}</span>`],
+["roas", () => "ROAS", c => c.roas ? `<span class="${c.roas >= 1 ? "ok" : "bad"} strong">${Number(c.roas).toFixed(2).replace(".", ",")}x</span>` : "—"],
+["cpa", () => "CPA", c => c.cpa ? brl(c.cpa) : "—"],
+["ticket", () => "Ticket", c => c.sales ? brl(c.revenue / c.sales) : "—"],
+["impressions", () => "Impressões", c => num(c.impressions)],
+["reach", () => "Alcance", c => num(c.reach)],
+["clicks", () => "Cliques", c => num(c.clicks)],
+["ctr", () => "CTR", c => c.ctr ? pct(c.ctr) : "—"],
+["cpc", () => "CPC", c => c.cpc ? brl(c.cpc) : "—"],
+["cpm", () => "CPM", c => c.cpm ? brl(c.cpm) : "—"],
+["link_clicks", () => "Link clicks", c => num(c.link_clicks)],
+["landing_page_views", () => "Page views", c => num(c.landing_page_views)],
+["initiate_checkout", () => "Checkout", c => num(c.initiate_checkout)],
+["conversations", () => "Conversas", c => num(c.conversations)],
+[null, () => "Ações", c => {
+const active = c.effective_status === "ACTIVE";
+return `<div class="actions"><button data-act="${active ? "pause" : "activate"}" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}">${active ? "Pausar" : "Ativar"}</button>
+${c.daily_budget ? `<button data-act="scale" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}" data-budget="${Number(c.daily_budget)}" data-pct="30">+30%</button><button data-act="scale" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}" data-budget="${Number(c.daily_budget)}" data-pct="50">+50%</button>` : ""}
+<button data-act="budget" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}" data-budget="${Number(c.daily_budget) || 0}">Orçamento</button></div>`;
+}],
+];
+function renderTable(){
+$("thead-row").innerHTML = COLUMNS.map(([key, label]) =>
+`<th${key ? ` data-sort="${key}" title="Ordenar por ${esc(label())}"` : ""}>${esc(label())}${key && sortKey === key ? ` <span class="arrow">${sortDir < 0 ? "▼" : "▲"}</span>` : ""}</th>`).join("");
+const rows = visibleRows();
+const empty = $("empty");
+if (!rows.length) {
+$("rows").innerHTML = ""; $("tfoot").innerHTML = ""; $("entity-cards").innerHTML = "";
+empty.style.display = "block";
+empty.innerHTML = !data.meta_configured
+? "<b>Nenhuma conta conectada</b>Clique em Conectar conta Meta, entre com o Facebook e autorize.<br>Entram as contas pessoais e as das BMs que você tiver acesso."
+: (data.campaigns || []).length
+? "<b>Nada nesse filtro</b>Nenhum item bate com conta, status ou busca selecionados. Limpe os filtros para ver todos."
+: "<b>Nada nessas contas</b>As contas conectadas não têm " + LEVEL_LABEL[level].toLowerCase() + "s. Se suas campanhas rodam numa BM, reconecte pelo botão Conectar conta Meta e autorize o acesso às empresas — ou conecte o login que administra essa BM.";
+return;
+}
+empty.style.display = "none";
+$("rows").innerHTML = rows.map(c =>
+`<tr${c.effective_status === "ACTIVE" ? ' class="row-active"' : ""}>` + COLUMNS.map(([, , fmt]) => `<td>${fmt(c)}</td>`).join("") + "</tr>").join("");
+renderEntityCards(rows);
+const t = sumRows(rows);
+const foot = {
+entity_name: `Total (${rows.length} ${rows.length === 1 ? "item" : "itens"} visíveis)`,
+effective_status: "", daily_budget: "—",
+spend: brl(t.spend), sales: num(t.sales), revenue: brl(t.revenue),
+profit: `<span class="${t.profit >= 0 ? "ok" : "bad"}">${brl(t.profit)}</span>`,
+roas: t.roas ? t.roas.toFixed(2).replace(".", ",") + "x" : "—",
+cpa: t.cpa ? brl(t.cpa) : "—", ticket: t.ticket ? brl(t.ticket) : "—",
+impressions: num(t.impressions), reach: num(t.reach), clicks: num(t.clicks),
+ctr: t.ctr ? pct(t.ctr) : "—", cpc: t.cpc ? brl(t.cpc) : "—", cpm: t.cpm ? brl(t.cpm) : "—",
+link_clicks: num(t.link_clicks), landing_page_views: num(t.landing_page_views),
+initiate_checkout: num(t.initiate_checkout), conversations: num(t.conversations),
+};
+$("tfoot").innerHTML = "<tr>" + COLUMNS.map(([key]) =>
+`<td>${key ? (foot[key] ?? "—") : ""}</td>`).join("") + "</tr>";
+}
+$("thead-row").addEventListener("click", e => {
+const th = e.target.closest("th[data-sort]"); if (!th) return;
+if (sortKey === th.dataset.sort) sortDir *= -1;
+else { sortKey = th.dataset.sort; sortDir = sortKey === "entity_name" ? 1 : -1; }
+renderTable();
+});
+function statusBadge(c){
+const st=c.effective_status||c.status||"";
+if (st==="DISAPPROVED"||st==="WITH_ISSUES") return `<span class="badge bad">${esc(statusLabel(c))}</span>`;
+if (st==="IN_PROCESS"||st==="PENDING_REVIEW"||st==="PREAPPROVED"||st==="PENDING_BILLING_INFO") return `<span class="badge warn">${esc(statusLabel(c))}</span>`;
+if (st === "ACTIVE") return `<span class="badge active">Ativa</span>`;
+if (st === "PAUSED" || st === "CAMPAIGN_PAUSED" || st === "ADSET_PAUSED") return `<span class="badge paused">${esc(statusLabel(c))}</span>`;
+return `<span class="badge off">${esc(statusLabel(c))}</span>`;
+}
+function entityActions(c){
+const active = c.effective_status === "ACTIVE";
+return `<div class="actions"><button data-act="${active ? "pause" : "activate"}" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}">${active ? "Pausar" : "Ativar"}</button>${c.daily_budget ? `<button data-act="scale" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}" data-budget="${Number(c.daily_budget)}" data-pct="30">+30%</button><button data-act="scale" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}" data-budget="${Number(c.daily_budget)}" data-pct="50">+50%</button>` : ""}<button data-act="budget" data-acc="${esc(c.account_id)}" data-id="${esc(c.entity_id)}" data-name="${esc(c.entity_name)}" data-budget="${Number(c.daily_budget) || 0}">Orçamento</button></div>`;
+}
+function renderEntityCards(rows){
+$("entity-cards").innerHTML = rows.map(c => {
+const parent = level === "ad" ? [c.campaign_name, c.adset_name].filter(Boolean).join(" › ")
+: level === "adset" ? c.campaign_name : "";
+const meta = [c.account_name, c.business_name, parent].filter(Boolean).join(" · ");
+const roas = c.roas ? `<span class="${c.roas >= 1 ? "ok" : "bad"}">${Number(c.roas).toFixed(2).replace(".", ",")}x</span>` : "—";
+const budget = c.daily_budget ? brl(c.daily_budget) + "/dia" : c.lifetime_budget ? brl(c.lifetime_budget) + " total" : "—";
+return `<article class="ecard${c.effective_status === "ACTIVE" ? " on" : ""}"><div class="etop"><div><div class="ename">${esc(c.entity_name)}</div><div class="emeta">${esc(meta)}${c.has_delivery === false ? " · sem entrega no período" : ""}</div></div>${statusBadge(c)}</div><div class="eflow"><span>Gasto <b>${brl(c.spend)}</b></span><span class="arrow">→</span><span>Faturamento <b>${brl(c.revenue)}</b></span></div><div class="egrid"><div><small>Vendas</small><span>${num(c.sales)}</span></div><div><small>ROAS</small><span>${roas}</span></div><div><small>Lucro</small><span class="${(c.profit||0) >= 0 ? "ok" : "bad"}">${brl(c.profit)}</span></div><div><small>Orçamento</small><span>${budget}</span></div><div><small>CPA</small><span>${c.cpa ? brl(c.cpa) : "—"}</span></div><div><small>CTR</small><span>${c.ctr ? pct(c.ctr) : "—"}</span></div><div><small>CPC</small><span>${c.cpc ? brl(c.cpc) : "—"}</span></div><div><small>CPM</small><span>${c.cpm ? brl(c.cpm) : "—"}</span></div></div>${entityActions(c)}</article>`;
+}).join("");
+}
+let salesData = null, salesFilter = "";
+function saleWhen(s){
+const raw = s.received_at || s.created_at;
+if (!raw) return "";
+const d = new Date(raw);
+return isNaN(d) ? "" : d.toLocaleString("pt-BR", {timeZone:"America/Sao_Paulo", day:"2-digit", month:"2-digit", year:"numeric", hour:"2-digit", minute:"2-digit"});
+}
+function isTodaySP(s){
+const raw = s.received_at || s.created_at;
+if (!raw) return false;
+const fmtDay = d => d.toLocaleDateString("en-CA", {timeZone:"America/Sao_Paulo"});
+return fmtDay(new Date(raw)) === fmtDay(new Date());
+}
+function renderSalesPage(){
+const list = $("sales-list"), sum = $("sales-summary");
+if (!list || !sum) return;
+const sales = salesData || [];
+const approved = sales.filter(x => x.paid);
+const pending = sales.filter(x => !x.paid);
+const approvedToday = approved.filter(isTodaySP);
+const revenue = approved.reduce((a,x) => a + (Number(x.value) || 0), 0);
+sum.innerHTML = [
+["Aprovadas hoje", num(approvedToday.length)],
+["Aprovadas (total)", num(approved.length)],
+["Pendentes", num(pending.length)],
+["Faturamento aprovado", brl(revenue)],
+].map(([l,v]) => `<div class="ss"><small>${l}</small><b>${v}</b></div>`).join("");
+const rows = sales.filter(x => salesFilter === "approved" ? x.paid : salesFilter === "pending" ? !x.paid : true);
+if (!rows.length) {
+list.innerHTML = `<div class="empty"><b>${sales.length ? "Nada nesse filtro" : "Nenhuma venda ainda"}</b>${sales.length ? "Nenhuma venda bate com o filtro selecionado." : "Quando a plataforma mandar venda pelo webhook (aba Conectar) ou o X1 confirmar um Pix, ela aparece aqui."}</div>`;
+return;
+}
+list.innerHTML = rows.map(s => {
+const origem = [s.source, s.utm_campaign ? "campanha: " + s.utm_campaign : "", s.utm_content, s.utm_source].filter(Boolean).join(" · ");
+const quando = saleWhen(s);
+return `<div class="sale-row"><div>${esc(s.product || "Venda (produto não informado)")}<small>${esc(origem || "webhook")}${quando ? " · " + esc(quando) : ""}</small></div><span class="badge ${s.paid ? "active" : "paused"}">${s.paid ? "Aprovada" : "Pendente"}</span><span class="sale-val">${Number(s.value) > 0 ? brl(s.value) : "valor não informado"}</span></div>`;
+}).join("");
+}
+async function loadSalesPage(){
+try {
+const r = await fetch("/api/sales");
+const d = await r.json();
+salesData = d.sales || [];
+} catch { salesData = salesData || []; }
+renderSalesPage();
+}
+$("sales-filter")?.addEventListener("click", e => {
+const b = e.target.closest("[data-sales-filter]"); if (!b) return;
+salesFilter = b.dataset.salesFilter;
+document.querySelectorAll("[data-sales-filter]").forEach(x => x.classList.toggle("on", x === b));
+renderSalesPage();
+});
+$("sales-refresh")?.addEventListener("click", loadSalesPage);
+$("sales-cleanup")?.addEventListener("click", async () => {
+const count = (salesData || []).filter(x => !x.paid && !(Number(x.value) > 0)).length;
+if (!count) { $("sales-feedback").textContent = "Nenhuma pendente sem valor para limpar."; return; }
+if (!confirm("Remover " + count + " venda(s) pendente(s) sem valor? Vendas aprovadas e pendentes com valor não são tocadas.")) return;
+try {
+const r = await fetch("/api/sales/cleanup", {method:"POST"});
+const d = await r.json();
+if (!r.ok || !d.ok) throw new Error(d.error || "falha ao limpar");
+$("sales-feedback").textContent = "✓ " + d.removed + " pendente(s) sem valor removida(s).";
+await loadSalesPage();
+} catch (e) { $("sales-feedback").textContent = "Não deu para limpar: " + e.message; }
+});
+function renderHourly(){
+const panel = $("hourly-panel"), box = $("hourly-chart");
+if (!panel || !box) return;
+const hourly = data.hourly || [];
+if (preset !== "today" || customRange || !hourly.length) { panel.hidden = true; return; }
+panel.hidden = false;
+const W = 720, H = 190, padB = 24, padT = 12, iw = W - 16, ih = H - padB - padT;
+const max = Math.max(0.01, ...hourly.flatMap(h => [Number(h.spend) || 0, Number(h.revenue) || 0])) * 1.12;
+const step = iw / 24, barW = Math.max(5, step * 0.55);
+const y = v => padT + ih - (v / max) * ih;
+const bars = hourly.map((h, i) => {
+const spend = Number(h.spend) || 0, bh = Math.max(spend ? 2 : 0, spend / max * ih);
+return `<rect x="${8 + step * i + (step - barW) / 2}" y="${padT + ih - bh}" width="${barW}" height="${bh}" rx="3" fill="#f97316"><title>${String(h.hour).padStart(2, "0")}h · Gasto ${brl(spend)} · Faturamento ${brl(h.revenue)} · ${num(h.sales)} vendas</title></rect>`;
+}).join("");
+const points = hourly.map((h, i) => `${8 + step * i + step / 2},${y(Number(h.revenue) || 0)}`).join(" ");
+const labels = hourly.filter(h => h.hour % 3 === 0).map(h =>
+`<text x="${8 + step * h.hour + step / 2}" y="${H - 6}" text-anchor="middle" fill="#8fa3c4" font-size="11">${String(h.hour).padStart(2, "0")}h</text>`).join("");
+box.innerHTML = `<svg class="hourly-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto e faturamento por hora">${bars}<polyline points="${points}" fill="none" stroke="#22c55e" stroke-width="2.4"/>${labels}</svg>` +
+(data.hourly_error ? `<div class="saved-note">Meta não retornou gasto por hora agora; faturamento do webhook continua aparecendo.</div>` : "");
+}
+let lastApprovedIds = null;
+function playSaleSound(variant){
+try{
+const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const coin = (f,t,d,v) => {
+const o = ctx.createOscillator(), g = ctx.createGain();
+o.type = "square"; o.frequency.setValueAtTime(f, ctx.currentTime + t);
+o.frequency.exponentialRampToValueAtTime(f * 1.5, ctx.currentTime + t + d);
+g.gain.setValueAtTime(v, ctx.currentTime + t);
+g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + t + d + .12);
+o.connect(g); g.connect(ctx.destination);
+o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + d + .15);
+};
+if (variant === 2) { coin(987,.0,.12,.22); coin(1318,.14,.3,.22); }
+else if (variant === 3) { coin(1567,0,.09,.2); coin(1567,.16,.09,.2); coin(2093,.32,.35,.22); }
+else { coin(2093,0,.07,.16); coin(2637,.06,.07,.16); coin(3136,.12,.08,.18); coin(1568,.22,.25,.22); coin(2093,.22,.25,.14); }
+const buf = ctx.createBuffer(1, ctx.sampleRate * .18, ctx.sampleRate);
+const ch = buf.getChannelData(0);
+for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 2);
+const noise = ctx.createBufferSource(); noise.buffer = buf;
+const hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 5000;
+const ng = ctx.createGain(); ng.gain.value = .12;
+noise.connect(hp); hp.connect(ng); ng.connect(ctx.destination);
+noise.start(ctx.currentTime + .2);
+if (navigator.vibrate) navigator.vibrate([80,40,120]);
+}catch{}
+}
+function checkNewSales(){
+const ids = new Set((data?.recent_sales || []).filter(x => x.paid).map(x => x.id));
+if (lastApprovedIds && [...ids].some(id => !lastApprovedIds.has(id))) playSaleSound();
+lastApprovedIds = ids;
+}
+function render(){
+if (!data) return;
+const t = dashboardTotals();
+renderCards(t); renderFunnel(t); renderChart(); renderHourly(); renderTable(); checkNewSales();
+}
+const metricsCache = new Map();
+const metricsInflight = new Map();
+let preloadedOnce = false;
+function metricsKey(lv){
+return [lv || level, customRange ? customRange.since + ".." + customRange.until : preset].join("|");
+}
+function withSeries(d, lv){
+if (d && (!d.series || !d.series.length) && lv !== "campaign") {
+const camp = metricsCache.get(metricsKey("campaign"));
+if (camp && camp.series && camp.series.length) return {...d, series: camp.series};
+}
+return d;
+}
+async function fetchMetrics(lv, fresh){
+const key = metricsKey(lv);
+if (!fresh && metricsInflight.has(key)) return metricsInflight.get(key);
+const qs = new URLSearchParams({preset, level: lv});
+if (customRange) { qs.set("since", customRange.since); qs.set("until", customRange.until); }
+if (fresh) qs.set("fresh", "1");
+const promise = fetch("/api/metrics?" + qs.toString())
+.then(r => r.json())
+.then(d => { const v = withSeries(d, lv); metricsCache.set(key, v); return v; })
+.finally(() => { if (metricsInflight.get(key) === promise) metricsInflight.delete(key); });
+metricsInflight.set(key, promise);
+return promise;
+}
+function applyData(){
+const banner = $("banner");
+banner.className = "banner";
+if (!data.meta_configured) {
+banner.classList.add("warn");
+banner.innerHTML = data.oauth_configured
+? 'Nenhuma conta conectada ainda: abra a aba <a href="#conectar" style="color:inherit;font-weight:800">Conectar</a>, entre com o Facebook e autorize. Entram todas as contas de anúncio que você tiver acesso, pessoais e das BMs.'
+: "Meta Ads ainda não conectado: cadastre META_APP_ID e META_APP_SECRET no servidor para liberar a conexão (ver README). Os valores abaixo ficam zerados até conectar — nada aqui é número inventado.";
+} else if (data.errors && data.errors.length) {
+banner.classList.add("err");
+banner.textContent = "Erro ao ler conta(s): " + data.errors.map(e => (e.account_name || e.account || "conta") + " — " + e.error).join("; ");
+}
+const detail = (data.accounts_detail || []).filter(a => a && a.id);
+const sel = $("account"), current = sel.value;
+sel.innerHTML = '<option value="">Todas as contas</option>' + detail.map(a =>
+`<option value="${esc(a.id)}">${esc(a.name)}${a.business_name ? " (" + esc(a.business_name) + ")" : ""}</option>`).join("");
+if ([...sel.options].some(o => o.value === current)) sel.value = current;
+$("side-accounts").innerHTML = detail.length
+? detail.map(a => `<div class="side-acc">${esc(a.name)}${a.business_name ? `<small>${esc(a.business_name)}</small>` : ""}</div>`).join("")
+: '<div class="side-acc">Nenhuma conta conectada ainda.</div>';
+const periodLabel = customRange
+? customRange.since.split("-").reverse().join("/") + " a " + customRange.until.split("-").reverse().join("/")
+: (PERIODS.find(p => p[0] === preset) || [])[1];
+$("updated").textContent =
+"Atualizado em " + new Date(data.generated_at || Date.now()).toLocaleString("pt-BR") +
+" · " + periodLabel +
+(detail.length ? " · " + detail.length + " conta(s) conectada(s)" : "");
+render();
+if (preset === "today" && !customRange && !yesterdayData) {
+fetch("/api/metrics?preset=yesterday&level=campaign").then(r => r.json()).then(d => {
+yesterdayData = d;
+if (preset === "today" && !customRange && data) renderCards(dashboardTotals());
+}).catch(() => {});
+}
+}
+function setTableLoading(on, lv){
+$("tablewrap")?.classList.toggle("loading", Boolean(on));
+document.querySelectorAll("#tabs .tab").forEach(t => {
+t.querySelector(".tab-spin")?.remove();
+if (on && t.dataset.level === (lv || level)) {
+const sp = document.createElement("span"); sp.className = "tab-spin"; t.appendChild(sp);
+}
+});
+}
+function preloadLevels(){
+if (preloadedOnce) return; preloadedOnce = true;
+const run = async () => {
+for (const lv of ["campaign", "adset", "ad"]) {
+if (lv === level || metricsCache.has(metricsKey(lv))) continue;
+try { await fetchMetrics(lv, false); } catch {}
+}
+};
+if ("requestIdleCallback" in window) requestIdleCallback(() => run(), {timeout: 3000});
+else setTimeout(run, 600);
+}
+async function load(opts){
+opts = opts || {};
+const lv = level, key = metricsKey(lv);
+const cached = metricsCache.get(key);
+if (cached && !opts.fresh) {
+data = cached; applyData();
+fetchMetrics(lv, false).then(d => {
+if (metricsKey(level) === key) { data = d; applyData(); }
+}).catch(() => {});
+preloadLevels();
+return;
+}
+if (!cached) {
+setTableLoading(true, lv);
+if (!data) $("updated").innerHTML = '<span class="spin"></span>Carregando…';
+}
+try {
+const d = await fetchMetrics(lv, Boolean(opts.fresh));
+if (metricsKey(level) !== key) return;
+data = d; applyData(); preloadLevels();
+} catch (e) {
+if (metricsKey(level) === key && !cached) $("updated").textContent = "Falha ao carregar: " + e.message;
+} finally {
+if (metricsKey(level) === key) setTableLoading(false, lv);
+}
+}
+async function manage(account_id, entity_id, action, daily_budget, name){
+const labels = {pause:"pausar", activate:"ativar",
+set_daily_budget:"mudar o orçamento diário para " + brl(daily_budget) + " de"};
+if (!confirm("Confirma " + labels[action] + ' "' + name + '"? Isso mexe de verdade no Meta Ads.')) return;
+try {
+const r = await fetch("/api/manage", {method:"POST", headers:{"content-type":"application/json"},
+body: JSON.stringify({account_id, entity_id, action, daily_budget})});
+const d = await r.json();
+if (!d.ok) alert("Não deu: " + (d.error || "erro desconhecido")); else load({fresh:true});
+} catch (e) { alert("Não deu: " + e.message); }
+}
+$("tablewrap").addEventListener("click", e => {
+const b = e.target.closest("button[data-act]"); if (!b) return;
+const {act, acc, id, name, budget, pct} = b.dataset;
+if (act === "scale") manage(acc, id, "set_daily_budget", Math.round(Number(budget) * (1 + Number(pct || 30) / 100) * 100) / 100, name);
+else if (act === "budget") {
+const v = prompt("Novo orçamento diário (R$) para \"" + name + "\":", Number(budget) || "");
+if (v === null) return;
+const value = Number(String(v).replace(/\./g, "").replace(",", "."));
+if (!value || value <= 0) { alert("Valor inválido."); return; }
+manage(acc, id, "set_daily_budget", value, name);
+} else manage(acc, id, act, undefined, name);
+});
+$("export").onclick = () => {
+if (!data) return;
+const rows = visibleRows();
+const head = ["Nome","Conta","BM","Campanha","Conjunto","Status","Orcamento/dia","Gasto","Vendas",
+"Faturamento","Lucro","ROAS","CPA","Ticket","Impressoes","Alcance","Cliques","CTR %","CPC","CPM",
+"Link clicks","Page views","Add to cart","Checkout","Conversas","Leads"];
+const cell = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+const money = v => (Number(v) || 0).toFixed(2).replace(".", ",");
+const lines = [head.map(cell).join(";")].concat(rows.map(c => [
+c.entity_name, c.account_name, c.business_name, c.campaign_name, c.adset_name,
+c.effective_status || c.status || "", money(c.daily_budget), money(c.spend), c.sales || 0,
+money(c.revenue), money(c.profit), (Number(c.roas)||0).toFixed(2).replace(".", ","),
+money(c.cpa), money(c.sales ? c.revenue / c.sales : 0), c.impressions || 0, c.reach || 0,
+c.clicks || 0, (Number(c.ctr)||0).toFixed(2).replace(".", ","), money(c.cpc), money(c.cpm),
+c.link_clicks || 0, c.landing_page_views || 0, c.add_to_cart || 0,
+c.initiate_checkout || 0, c.conversations || 0, c.leads || 0,
+].map(cell).join(";")));
+const blob = new Blob(["\ufeff" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "ph-tracker-" + level + "-" + new Date().toISOString().slice(0,10) + ".csv";
+a.click();
+URL.revokeObjectURL(a.href);
+};
+$("sale-sound-test")?.addEventListener("click", () => playSaleSound(1));
+$("sale-sound-2")?.addEventListener("click", () => playSaleSound(2));
+$("sale-sound-3")?.addEventListener("click", () => playSaleSound(3));
+$("refresh").onclick = () => load({fresh:true});
+$("account").onchange = render;
+$("search").oninput = renderTable;
+$("status-filter").onchange = renderTable;
+function setAuto(){
+clearInterval(autoTimer); autoTimer = null;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load({fresh:true});});window.addEventListener("focus",()=>load({fresh:true}));if ($("auto").checked) autoTimer = setInterval(() => { if (!document.hidden) load({fresh:true}); }, 120000);
+}
+$("auto").onchange = setAuto;
+setAuto();
+load();
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+window.navigator.standalone === true;
+const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+const HORARIOS = [["oito",8,"8h"],["manha",10,"10h"],["meio-dia",12,"12h"],["quatro",16,"16h"],["noite",21,"21h"],["fechamento",23,"23h"]];
+const DEFAULT_PREFS = { approved:true, pending:true, resumo:true, spend_alert:true, spend_alert_limit:20,
+horarios:{ oito:true, manha:true, "meio-dia":true, quatro:true, noite:true, fechamento:true },msg_approved_title:"💰 Venda aprovada",msg_approved_body:"{valor} · {produto} · {origem}",msg_pending_title:"⏳ Venda pendente",msg_pending_body:"{valor} · {produto} · {origem}" };
+function loadPrefs(){
+try {
+const saved = JSON.parse(localStorage.getItem("ph-tracker-notif-prefs") || "{}");
+const prefs = { ...DEFAULT_PREFS, ...saved, horarios:{ ...DEFAULT_PREFS.horarios, ...(saved.horarios || {}) } };
+for (const k of ["approved","pending","resumo","spend_alert"]) if (typeof prefs[k] !== "boolean") prefs[k] = true;
+if (!(Number(prefs.spend_alert_limit) > 0)) prefs.spend_alert_limit = 20;
+for (const [k] of HORARIOS) if (typeof prefs.horarios[k] !== "boolean") prefs.horarios[k] = true;
+return prefs;
+} catch { return JSON.parse(JSON.stringify(DEFAULT_PREFS)); }
+}
+let notifPrefs = loadPrefs();
+let currentEndpoint = localStorage.getItem("ph-tracker-push-endpoint") || "";
+let notifyState = "off";
+function feedback(msg, isErr){
+const el = $("notif-feedback"); if (!el) return;
+el.textContent = msg || "";
+el.className = "notif-feedback" + (msg ? " show" : "") + (isErr ? " err" : "");
+}
+function nextSummaryText(){
+if (!notifPrefs.resumo) return "Resumos desligados neste aparelho. Ligue a chave acima para receber nos horários escolhidos.";
+const active = HORARIOS.filter(([k]) => notifPrefs.horarios[k]);
+if (!active.length) return "Nenhum horário ligado: ligue pelo menos um horário para receber o resumo.";
+const now = new Date();
+const spNow = new Date(now.toLocaleString("en-US", { timeZone:"America/Sao_Paulo" }));
+const mins = spNow.getHours() * 60 + spNow.getMinutes();
+const next = active.find(([,h]) => h * 60 > mins);
+return "Próximo resumo neste aparelho: " + (next ? "hoje às " + next[2] : "amanhã às " + active[0][2]) +
+" (horário de Brasília), com gasto, faturamento, lucro, ROAS/ROI, vendas e CPA.";
+}
+function renderPrefs(){
+document.querySelectorAll("[data-pref]").forEach(input => { input.checked = !!notifPrefs[input.dataset.pref]; });
+document.querySelectorAll("[data-horario]").forEach(input => {
+input.checked = !!notifPrefs.horarios[input.dataset.horario];
+input.disabled = !notifPrefs.resumo;
+input.closest("[data-horario-row]")?.classList.toggle("disabled", !notifPrefs.resumo);
+});
+$("next-summary").textContent = nextSummaryText();
+const limitInput = $("spend-alert-limit");
+if (limitInput && document.activeElement !== limitInput) limitInput.value = notifPrefs.spend_alert_limit;document.querySelectorAll("[data-msg]").forEach(el=>{if(document.activeElement!==el&&notifPrefs[el.dataset.msg])el.value=notifPrefs[el.dataset.msg];});
+}
+let prefsTimer = null;
+async function syncPrefs(){
+localStorage.setItem("ph-tracker-notif-prefs", JSON.stringify(notifPrefs));
+renderPrefs();
+if (!currentEndpoint) { $("prefs-saved").textContent = "Preferências salvas neste aparelho. Ative as notificações para elas valerem no servidor."; return; }
+$("prefs-saved").textContent = "Salvando…";
+clearTimeout(prefsTimer);
+prefsTimer = setTimeout(async () => {
+try {
+const r = await fetch("/api/push/preferences", { method:"POST",
+headers:{ "content-type":"application/json" },
+body: JSON.stringify({ endpoint: currentEndpoint, prefs: notifPrefs }) });
+if (r.status === 404) { await subscribePush(); }
+else if (!r.ok) throw new Error("servidor recusou as preferências");
+$("prefs-saved").textContent = "✓ Preferências salvas neste aparelho.";
+} catch (e) {
+$("prefs-saved").textContent = "Salvo neste aparelho; não consegui confirmar no servidor (" + e.message + ").";
+}
+}, 350);
+}
+document.querySelectorAll("[data-pref]").forEach(input =>
+input.addEventListener("change", () => { notifPrefs[input.dataset.pref] = input.checked; syncPrefs(); }));
+document.querySelectorAll("[data-horario]").forEach(input =>
+input.addEventListener("change", () => { notifPrefs.horarios[input.dataset.horario] = input.checked; syncPrefs(); }));
+$("spend-alert-limit")?.addEventListener("change", e => {
+const v = Number(String(e.target.value).replace(",", "."));
+notifPrefs.spend_alert_limit = v > 0 ? Math.min(100000, Math.round(v * 100) / 100) : 20;
+syncPrefs();
+});
+$("msg-save").onclick=()=>{document.querySelectorAll("[data-msg]").forEach(el=>notifPrefs[el.dataset.msg]=el.value);syncPrefs();$("msg-saved").textContent="Salvo ✓";};$("prefs-all-on").onclick = () => { notifPrefs = JSON.parse(JSON.stringify(DEFAULT_PREFS)); syncPrefs(); };
+$("prefs-all-off").onclick = () => {
+notifPrefs = { approved:false, pending:false, resumo:false, spend_alert:false, spend_alert_limit:notifPrefs.spend_alert_limit,
+horarios:Object.fromEntries(HORARIOS.map(([k]) => [k,false])) }; syncPrefs(); };
+$("prefs-sales-only").onclick = () => {
+notifPrefs = { approved:true, pending:true, resumo:false, spend_alert:notifPrefs.spend_alert, spend_alert_limit:notifPrefs.spend_alert_limit,
+horarios:{ ...notifPrefs.horarios } }; syncPrefs(); };
+function setNotifyUI(state){
+notifyState = state;
+const copy = {
+on:["🔔","Notificações ativadas neste aparelho","Você recebe aqui os avisos ligados nas chaves abaixo."],
+off:["🔕","Notificações desativadas neste aparelho","Toque em Ativar para este aparelho receber vendas e resumos."],
+denied:["🔕","Notificações bloqueadas","Libere as notificações do PH Tracker nas configurações do aparelho/navegador e tente de novo."],
+ios:["📲","Instale na Tela de Início para notificar","No iPhone, o push só funciona com o PH Tracker adicionado à Tela de Início (iOS 16.4+)."],
+unsupported:["🔕","Este navegador não suporta push","No iPhone, use o app adicionado à Tela de Início (iOS 16.4+). Em outros aparelhos, use Chrome/Edge atualizado."],
+};
+const [ico, title, detail] = copy[state] || copy.off;
+$("notif-ico").textContent = ico;
+$("notif-status-title").textContent = title;
+$("notif-status-detail").textContent = detail;
+$("notify-btn").textContent = state === "on" ? "Reativar / atualizar inscrição" : "Ativar notificações neste aparelho";
+$("notify-disable").style.display = state === "on" ? "" : "none";
+$("bell")?.classList.toggle("on", state === "on");
+const hint = $("ios-hint");
+if (hint) hint.classList.toggle("show", isIOS && !isStandalone);
+}
+function urlBase64ToUint8Array(base64String){
+const padding = "=".repeat((4 - base64String.length % 4) % 4);
+const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+const raw = atob(base64);
+return Uint8Array.from([...raw].map(c => c.charCodeAt(0)));
+}
+async function registerServiceWorker(){
+if (!("serviceWorker" in navigator)) return null;
+return navigator.serviceWorker.register("/sw.js", { scope: "/" });
+}
+async function subscribePush(){
+const registration = await registerServiceWorker();
+if (!registration) throw new Error("service worker nao suportado neste navegador");
+await navigator.serviceWorker.ready;
+const keyRes = await fetch("/api/push/public-key");
+const keyData = await keyRes.json().catch(() => ({}));
+if (!keyRes.ok || !keyData.publicKey) {
+throw new Error(keyData.error || "servidor sem chave de notificacao");
+}
+const applicationServerKey = urlBase64ToUint8Array(keyData.publicKey);
+let subscription = await registration.pushManager.getSubscription();
+if (subscription) {
+const currentKey = subscription.options && subscription.options.applicationServerKey;
+const sameKey = currentKey &&
+btoa(String.fromCharCode(...new Uint8Array(currentKey)))
+.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") ===
+keyData.publicKey.replace(/=+$/, "");
+if (!sameKey) {
+await subscription.unsubscribe().catch(() => false);
+subscription = null;
+}
+}
+if (!subscription) {
+subscription = await registration.pushManager.subscribe({
+userVisibleOnly: true,
+applicationServerKey,
+});
+}
+const saveRes = await fetch("/api/push/subscribe", {
+method: "POST",
+headers: { "content-type": "application/json" },
+body: JSON.stringify({ subscription: subscription.toJSON(), prefs: notifPrefs }),
+});
+const saveData = await saveRes.json().catch(() => ({}));
+if (!saveRes.ok || !saveData.ok) throw new Error(saveData.error || "falha ao salvar inscricao");
+localStorage.setItem("ph-tracker-push", "1");
+currentEndpoint = subscription.endpoint;
+localStorage.setItem("ph-tracker-push-endpoint", currentEndpoint);
+return subscription;
+}
+async function enableNotifications(){
+feedback("");
+if (isIOS && !isStandalone) {
+setNotifyUI("ios");
+feedback("No iPhone, primeiro adicione o PH Tracker à Tela de Início (Compartilhar → Adicionar à Tela de Início), abra pelo ícone e volte aqui para ativar.", true);
+return;
+}
+if (!pushSupported) {
+setNotifyUI("unsupported");
+feedback("Este navegador não suporta notificações push. No iPhone, use o app adicionado à Tela de Início (iOS 16.4+).", true);
+return;
+}
+try {
+const permission = await Notification.requestPermission();
+if (permission !== "granted") {
+setNotifyUI(permission === "denied" ? "denied" : "off");
+if (permission === "denied") feedback("Notificações bloqueadas. Libere nas configurações do aparelho/navegador para o PH Tracker e tente de novo.", true);
+return;
+}
+await subscribePush();
+setNotifyUI("on");
+feedback("✓ Notificações ativadas neste aparelho, com as chaves que você deixou ligadas abaixo.");
+} catch (e) {
+feedback("Não deu para ativar as notificações: " + e.message, true);
+}
+}
+async function disableNotifications(){
+feedback("");
+try {
+const registration = await registerServiceWorker();
+const subscription = registration ? await registration.pushManager.getSubscription() : null;
+const endpoint = subscription?.endpoint || currentEndpoint;
+if (endpoint) {
+await fetch("/api/push/unsubscribe", { method:"POST",
+headers:{ "content-type":"application/json" },
+body: JSON.stringify({ endpoint }) }).catch(() => null);
+}
+if (subscription) await subscription.unsubscribe().catch(() => false);
+localStorage.removeItem("ph-tracker-push");
+localStorage.removeItem("ph-tracker-push-endpoint");
+currentEndpoint = "";
+setNotifyUI("off");
+feedback("Notificações desativadas neste aparelho. Suas chaves abaixo ficam guardadas para quando reativar.");
+} catch (e) {
+feedback("Não deu para desativar: " + e.message, true);
+}
+}
+async function testNotification(){
+feedback("");
+try {
+if (notifyState !== "on" || !currentEndpoint) {
+feedback("Ative as notificações neste aparelho primeiro, depois teste.", true);
+return;
+}
+const r = await fetch("/api/push/test", { method:"POST",
+headers:{ "content-type":"application/json" },
+body: JSON.stringify({ endpoint: currentEndpoint }) });
+const d = await r.json().catch(() => ({}));
+if (!r.ok || !d.ok) throw new Error(d.error || "falha no teste");
+feedback(d.push && d.push.sent > 0
+? "✓ Teste enviado para este aparelho. Deve aparecer agora na tela."
+: "O servidor não encontrou este aparelho inscrito. Toque em Reativar e teste de novo.", !(d.push && d.push.sent > 0));
+} catch (e) {
+feedback("Não deu para testar: " + e.message, true);
+}
+}
+$("notify-btn")?.addEventListener("click", enableNotifications);
+$("notify-test")?.addEventListener("click", testNotification);
+$("notify-disable")?.addEventListener("click", disableNotifications);
+$("bell")?.addEventListener("click", () => { location.hash = "notificacoes"; });
+const VIEWS = {dashboard:"Dashboard", vendas:"Vendas", conectar:"Conectar", utms:"UTMs", pixel:"Pixel", notificacoes:"Notificações"};
+function currentView(){
+const h = location.hash.replace("#", "");
+return VIEWS[h] ? h : "dashboard";
+}
+function showView(){
+const view = currentView();
+for (const v of Object.keys(VIEWS)) {
+const el = $("view-" + v);
+if (el) el.style.display = v === view ? "" : "none";
+document.body.classList.toggle("view-" + v, v === view);
+}
+$("page-title").textContent = VIEWS[view];
+document.title = "PH Tracker — " + VIEWS[view];
+document.querySelectorAll("[data-view-link]").forEach(a =>
+a.classList.toggle("on", a.dataset.viewLink === view));
+if (view === "notificacoes") renderPrefs();
+if (view === "conectar") { loadConnections(); loadWebhookInfo(); }
+if (view === "pixel") loadPixels();
+if (view === "vendas") loadSalesPage();
+if (view !== "dashboard") window.scrollTo({ top:0 });
+}
+document.querySelectorAll('[data-view-link="dashboard"]').forEach(a =>
+a.addEventListener("click", e => { e.preventDefault(); history.pushState(null, "", location.pathname + location.search); showView(); }));
+window.addEventListener("hashchange", showView);
+renderPrefs();
+showView();
+(async () => {
+try { await registerServiceWorker(); } catch {  }
+if (isIOS && !isStandalone) { setNotifyUI("ios"); return; }
+if (!pushSupported) { setNotifyUI("unsupported"); return; }
+if (Notification.permission === "denied") { setNotifyUI("denied"); return; }
+if (Notification.permission === "granted" &&
+localStorage.getItem("ph-tracker-push") === "1") {
+try {
+await subscribePush();
+setNotifyUI("on");
+} catch {
+setNotifyUI("off");
+}
+} else {
+setNotifyUI("off");
+}
+})();
+let pixelsLoaded = false;
+function fmtPixelDate(v){
+if (!v) return "nunca disparou (ou sem registro)";
+const d = new Date(v);
+if (isNaN(d)) return String(v);
+return d.toLocaleString("pt-BR", {timeZone:"America/Sao_Paulo"});
+}
+async function loadPixels(force = false){
+const list = $("pixels-list"), sub = $("pixels-sub");
+if (!list) return;
+if (!pixelsLoaded || force) sub.textContent = "Buscando pixels nas contas conectadas…";
+try {
+const r = await fetch("/api/pixels");
+const d = await r.json();
+pixelsLoaded = true;
+const pixels = d.pixels || [];
+if (!d.connected) {
+sub.textContent = d.aviso || "Nenhum Facebook conectado ainda.";
+list.innerHTML = '<div class="empty"><b>Nenhum pixel para mostrar</b>Conecte seu Facebook na aba <a href="#conectar" style="color:var(--acc)">Conectar</a> e volte aqui — os pixels das suas contas aparecem automaticamente.</div>';
+return;
+}
+sub.textContent = pixels.length
+? pixels.length + " pixel(is) nas contas conectadas. Copie o ID e cole na plataforma."
+: "Nenhum pixel encontrado nas contas conectadas. Crie um no Gerenciador de Eventos do Meta ou conecte outro Facebook na aba Conectar.";
+const errorsHtml = (d.errors || []).length ? '<div class="saved-note" style="margin-top:10px">⚠️ Não consegui ler os pixels de: ' + d.errors.map(e => esc(e.account_name)).join(", ") + ". As outras contas carregaram normal.</div>" : "";
+list.innerHTML = pixels.map(px => {
+const contas = (px.accounts || []).map(a => esc(a.name)).join(", ") || esc(px.account_name || "");
+return '<div class="pixel-card"><div class="pixel-top"><div><b>🎯 ' + esc(px.name) + '</b><small>Conta: ' + contas + (px.business_name ? " · BM " + esc(px.business_name) : "") + '<br>Último disparo: ' + esc(fmtPixelDate(px.last_fired_time)) + '</small></div></div>' + '<div class="pixel-id"><code>' + esc(px.id) + '</code><button class="primary" type="button" data-copy-pixel="' + esc(px.id) + '">Copiar ID</button></div></div>';
+}).join("") + errorsHtml;
+list.querySelectorAll("[data-copy-pixel]").forEach(b => b.addEventListener("click", () =>
+copyText(b.dataset.copyPixel, "✓ ID do pixel copiado. Cole na área de integrações/pixel do Facebook da plataforma.", "pixel-feedback")));
+} catch (e) {
+sub.textContent = "Falha ao buscar os pixels: " + e.message;
+}
+}
+$("pixels-refresh")?.addEventListener("click", () => loadPixels(true));
+let connectionsLoaded = false;
+async function loadConnections(){
+const list = $("connections-list"), sub = $("connections-sub");
+if (!list) return;
+if (!connectionsLoaded) sub.textContent = "Carregando…";
+try {
+const r = await fetch("/api/connections");
+const d = await r.json();
+connectionsLoaded = true;
+const conns = d.connections || [];
+const another = $("connect-another");
+if (another) {
+another.style.display = d.oauth_configured ? "" : "none";
+another.textContent = conns.length ? "+ Conectar outro Facebook" : "+ Conectar Facebook";
+}
+if (!d.oauth_configured) {
+sub.textContent = "Conexão com o Meta ainda não configurada no servidor (META_APP_ID/META_APP_SECRET).";
+list.innerHTML = '<div class="empty"><b>Não configurado</b>Cadastre as chaves do app Meta no servidor para liberar a conexão.</div>';
+return;
+}
+if (!conns.length) {
+sub.textContent = "Nenhum Facebook conectado ainda.";
+list.innerHTML = '<div class="empty"><b>Nenhum login conectado</b>Toque em Conectar Facebook, entre com a conta que administra as campanhas e autorize as empresas/contas.</div>';
+return;
+}
+const totalAccounts = new Set(conns.flatMap(c => (c.accounts || []).map(a => a.id))).size;
+sub.textContent = conns.length + " login(s) conectado(s) · " + totalAccounts + " conta(s) de anúncio no painel (repetidas contam uma vez).";
+list.innerHTML = conns.map(c => {
+const when = c.connected_at ? new Date(c.connected_at).toLocaleString("pt-BR") : "";
+const chips = (c.accounts || []).map(a =>
+`<span class="acc-chip">${esc(a.name || a.id)}${a.business_name ? ` <small>· ${esc(a.business_name)}</small>` : ""}</span>`).join("");
+return `<div class="login-card"><div class="login-top"><div><b>👤 ${esc(c.name || "Facebook")}</b><small>${(c.accounts || []).length} conta(s)${when ? " · conectado em " + esc(when) : ""}</small></div><div class="login-actions"><a class="ghost" href="/auth/meta/start" style="border:1px solid var(--line);color:var(--txt)">↻ Reconectar</a><button class="btn-danger" type="button" data-disconnect="${esc(c.user_id)}" data-name="${esc(c.name || "este login")}">Desconectar</button></div></div><div class="acc-chips">${chips || '<span class="acc-chip">Nenhuma conta de anúncio neste login</span>'}</div></div>`;
+}).join("");
+} catch (e) {
+sub.textContent = "Falha ao carregar: " + e.message;
+}
+}
+$("connections-list")?.addEventListener("click", async e => {
+const b = e.target.closest("[data-disconnect]"); if (!b) return;
+if (!confirm('Desconectar "' + b.dataset.name + '" deste painel? As contas dele somem daqui (se outro login tiver as mesmas, elas continuam). Não mexe nas campanhas.')) return;
+b.disabled = true; b.textContent = "Desconectando…";
+try {
+const r = await fetch("/api/connections/disconnect", {method:"POST", headers:{"content-type":"application/json"},
+body: JSON.stringify({user_id: b.dataset.disconnect})});
+const d = await r.json();
+if (!d.ok) throw new Error(d.error || "erro desconhecido");
+metricsCache.clear(); preloadedOnce = false;
+$("connections-feedback").textContent = "✓ Login desconectado.";
+connectionsLoaded = false;
+await loadConnections();
+load({fresh:true});
+} catch (err) {
+$("connections-feedback").textContent = "Não deu: " + err.message;
+b.disabled = false; b.textContent = "Desconectar";
+}
+});
+let webhookUrlFull = "";
+async function loadWebhookInfo(){
+const masked = $("webhook-masked"), status = $("webhook-status"), copyBtn = $("copy-webhook");
+if (!masked || !status) return;
+try {
+const r = await fetch("/api/webhook/info");
+const d = await r.json();
+webhookUrlFull = d.webhook_url || "";
+masked.textContent = d.masked_url || "URL indisponível";
+if (copyBtn) copyBtn.disabled = !webhookUrlFull;
+if (!d.configured) {
+$("webhook-feedback").textContent = "⚠️ " + (d.error || "Webhook não configurado no servidor.");
+}
+if (!d.sales_received) {
+status.textContent = "📭 Nenhuma venda por webhook ainda. Depois de colar a URL na plataforma, a primeira venda aparece aqui.";
+} else {
+const when = d.last_received_at
+? new Date(d.last_received_at).toLocaleString("pt-BR", {timeZone:"America/Sao_Paulo"}) : "";
+const last = d.last_sale || {};
+const lastTxt = (last.paid ? "aprovada" : "pendente") +
+(last.value ? " de " + brl(last.value) : "") +
+(last.product ? " · " + last.product : "") +
+(last.source === "whatsapp_x1" ? " · via X1 WhatsApp" : "");
+status.textContent = "✅ " + d.sales_received + " venda(s) já chegaram por webhook (" +
+d.approved_received + " aprovada(s), " + d.pending_received + " pendente(s))" +
+(when ? " · última em " + when + " (" + lastTxt + ")" : "") + ".";
+}
+} catch (e) {
+masked.textContent = "Não deu para carregar a URL";
+status.textContent = "Falha ao conferir o webhook: " + e.message;
+}
+}
+$("copy-webhook")?.addEventListener("click", () => {
+if (!webhookUrlFull) { $("webhook-feedback").textContent = "URL ainda não carregou — aguarde um instante e tente de novo."; return; }
+copyText(webhookUrlFull, "✓ URL do webhook copiada (com o segredo). Cole na área de webhooks/postback da plataforma de checkout.", "webhook-feedback");
+});
+$("webhook-test")?.addEventListener("click", async e => {
+const b = e.currentTarget, fb = $("webhook-feedback");
+b.disabled = true; b.textContent = "Enviando teste…";
+try {
+const r = await fetch("/api/webhook/test", {method:"POST"});
+const d = await r.json();
+if (!d.ok) throw new Error(d.error || "erro desconhecido");
+fb.textContent = !d.subscriptions
+? "⚠️ Nenhum aparelho inscrito nas notificações ainda: ative na aba Notificações e teste de novo."
+: d.push.sent
+? "🧪 Venda de teste enviada para " + d.push.sent + " aparelho(s). Ela não entra nas métricas."
+: "⚠️ Teste não chegou a nenhum aparelho (" + d.push.failed + " falha(s)). Reative as notificações na aba Notificações.";
+} catch (err) {
+fb.textContent = "Não deu: " + err.message;
+} finally {
+b.disabled = false; b.textContent = "Enviar venda de teste";
+}
+});
+const UTM_FIELDS = ["url","source","medium","campaign","content","term"];
+const UTM_PRESETS = {
+nome: {source:"facebook", medium:"cpc", campaign:"{{campaign.name}}", content:"{{ad.name}}", term:"{{adset.name}}"},
+id: {source:"facebook", medium:"cpc", campaign:"{{campaign.id}}", content:"{{ad.id}}", term:"{{adset.id}}"},
+completo: {source:"facebook", medium:"cpc", campaign:"{{campaign.name}}", content:"{{ad.name}}|{{ad.id}}", term:"{{adset.name}}|{{adset.id}}"},
+x1: {source:"facebook", medium:"cpc", campaign:"{{campaign.name}}", content:"{{ad.name}}", term:"whatsapp"},
+limpar: {url:"", source:"", medium:"", campaign:"", content:"", term:""},
+};
+function utmValues(){
+const v = {};
+for (const f of UTM_FIELDS) v[f] = ($("utm-" + f)?.value || "").trim();
+return v;
+}
+function buildUtm(){
+const v = utmValues();
+const pairs = [];
+for (const f of ["source","medium","campaign","content","term"]) {
+if (v[f]) pairs.push("utm_" + f + "=" + encodeURIComponent(v[f]).replace(/%7B/g, "{").replace(/%7D/g, "}"));
+}
+const params = pairs.join("&");
+let full = "";
+if (v.url) {
+try {
+const u = new URL(v.url);
+for (const f of ["source","medium","campaign","content","term"]) {
+if (v[f]) u.searchParams.set("utm_" + f, v[f]); else u.searchParams.delete("utm_" + f);
+}
+full = u.toString().replace(/%7B/g, "{").replace(/%7D/g, "}");
+} catch { full = v.url + (params ? (v.url.includes("?") ? "&" : "?") + params : ""); }
+}
+$("utm-params-out").textContent = params || "—";
+$("utm-url-out").textContent = full || (params ? "Preencha a URL da página para montar o link completo." : "—");
+try { localStorage.setItem("ph-tracker-utm", JSON.stringify(v)); } catch {}
+return {params, full};
+}
+function applyUtmPreset(name){
+const preset = UTM_PRESETS[name]; if (!preset) return;
+for (const [f, val] of Object.entries(preset)) {
+const el = $("utm-" + f); if (el) el.value = val;
+}
+document.querySelectorAll("[data-utm-preset]").forEach(b =>
+b.classList.toggle("on", b.dataset.utmPreset === name));
+buildUtm();
+$("utm-feedback").textContent = name === "limpar" ? "" : "✓ Preset aplicado. Copie os parâmetros e cole no anúncio.";
+}
+async function copyText(text, okMsg, feedbackId = "utm-feedback"){
+const fb = $(feedbackId);
+if (!text || text === "—") { if (fb) fb.textContent = "Nada para copiar ainda — preencha os campos ou toque num preset."; return; }
+try { await navigator.clipboard.writeText(text); }
+catch {
+const ta = document.createElement("textarea");
+ta.value = text; document.body.appendChild(ta); ta.select();
+document.execCommand("copy"); ta.remove();
+}
+if (fb) fb.textContent = okMsg;
+}
+(function initUtms(){
+try {
+const saved = JSON.parse(localStorage.getItem("ph-tracker-utm") || "{}");
+for (const f of UTM_FIELDS) {
+const el = $("utm-" + f);
+if (el && typeof saved[f] === "string") el.value = saved[f];
+}
+} catch {}
+for (const f of UTM_FIELDS) $("utm-" + f)?.addEventListener("input", () => {
+document.querySelectorAll("[data-utm-preset]").forEach(b => b.classList.remove("on"));
+buildUtm();
+});
+$("utm-presets")?.addEventListener("click", e => {
+const b = e.target.closest("[data-utm-preset]"); if (b) applyUtmPreset(b.dataset.utmPreset);
+});
+$("copy-utm-ready")?.addEventListener("click", () => copyText("utm_source=facebook&utm_medium=cpc&utm_campaign={{campaign.id}}&utm_content={{ad.id}}&utm_term={{adset.id}}", "✓ UTM copiada. Cole em Parâmetros de URL do anúncio.", "utm-ready-feedback"));
+$("copy-params")?.addEventListener("click", () => copyText(buildUtm().params, "✓ Parâmetros copiados. Cole em “Parâmetros de URL” do anúncio no Meta Ads."));
+$("copy-url")?.addEventListener("click", () => copyText(buildUtm().full, "✓ URL completa copiada."));
+buildUtm();
+})();
+</script></body></html>

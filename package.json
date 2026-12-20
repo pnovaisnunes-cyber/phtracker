@@ -1,0 +1,1 @@
+{"description":"Painel proprio de metricas de campanhas (Meta Ads + vendas por webhook), sem assinatura.","engines":{"node":">=18"},"name":"utmify-do-paulo","private":true,"scripts":{"dev":"node server.js","start":"node server.js","test":"node --test"},"type":"module","version":"0.1.0","dependencies":{"@vercel/blob":"^2.9.0","web-push":"^4.0.0"}}
