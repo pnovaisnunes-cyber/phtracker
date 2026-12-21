@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSale, normalizeCampaign, aggregate, mergeAccounts, mergeCampaigns } from "../lib/core.js";
+import { normalizeSale, normalizeCampaign, aggregate, mergeAccounts, mergeCampaigns, dedupeSubscriptions } from "../lib/core.js";
 
 test("normaliza venda generica com UTM", () => {
   const s = normalizeSale({
@@ -231,4 +231,13 @@ test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
     ph_click_id: "abc123",
   });
   assert.equal(sale.click_id, "abc123");
+});
+
+test("push nao duplica inscricoes do mesmo aparelho", () => {
+  const subs = dedupeSubscriptions([
+    { endpoint: "https://push.example/old", user_agent: "iPhone", updated_at: "2026-12-20T10:00:00Z" },
+    { endpoint: "https://push.example/new", user_agent: "iPhone", updated_at: "2026-12-21T10:00:00Z" },
+    { endpoint: "https://push.example/pc", user_agent: "Windows", updated_at: "2026-12-21T10:00:00Z" },
+  ]);
+  assert.deepEqual(subs.map((x) => x.endpoint), ["https://push.example/new", "https://push.example/pc"]);
 });

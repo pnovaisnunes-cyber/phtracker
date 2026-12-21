@@ -1052,6 +1052,8 @@ return prefs;
 }
 let notifPrefs = loadPrefs();
 let currentEndpoint = localStorage.getItem("ph-tracker-push-endpoint") || "";
+let deviceId = localStorage.getItem("ph-tracker-device-id") || "";
+if (!deviceId) { deviceId = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); localStorage.setItem("ph-tracker-device-id", deviceId); }
 let notifyState = "off";
 function feedback(msg, isErr){
 const el = $("notif-feedback"); if (!el) return;
@@ -1176,7 +1178,7 @@ applicationServerKey,
 const saveRes = await fetch("/api/push/subscribe", {
 method: "POST",
 headers: { "content-type": "application/json" },
-body: JSON.stringify({ subscription: subscription.toJSON(), prefs: notifPrefs }),
+body: JSON.stringify({ subscription: subscription.toJSON(), prefs: notifPrefs, device_id: deviceId, origin: location.origin, standalone: isStandalone }),
 });
 const saveData = await saveRes.json().catch(() => ({}));
 if (!saveRes.ok || !saveData.ok) throw new Error(saveData.error || "falha ao salvar inscricao");
