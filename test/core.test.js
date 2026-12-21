@@ -184,6 +184,10 @@ test("webhook ZuckPay: produto e origem", () => {
     checkout: { product: { title: "Ingles de Bolso" } }, platform: "Zuck Pay" });
   assert.equal(t.source, "ZuckPay");
   assert.equal(t.product, "Ingles de Bolso");
+  assert.equal(t.value, 29.8);
+  const exact = normalizeSale({ status: "PAID", platform: "ZuckPay",
+    transaction: { id: "ZP3", amount: 6.27, tax: "1.630000", descricao: "Produto" } });
+  assert.equal(exact.value, 7.9);
 });
 test("aggregate nao replica venda sem utm em todas campanhas", () => {
   const campaigns = Array.from({length: 25}, (_, i) => ({ entity_id: String(i), entity_name: "C" + i, campaign_id: "", campaign_name: "", spend: 0, impressions: 0, clicks: 0, pixel_revenue: 0, pixel_purchases: 0 }));
