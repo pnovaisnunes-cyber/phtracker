@@ -1077,7 +1077,7 @@ $("sale-sound-2")?.addEventListener("click", () => playSaleSound(2));
 $("sale-sound-3")?.addEventListener("click", () => playSaleSound(3));
 document.querySelectorAll("[data-sale-sound]").forEach(b => b.addEventListener("click", () => playSaleSound(b.dataset.saleSound)));
 markSaleSoundChoice();
-if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "ph-sale-sound") playSaleSound(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "ph-sale-sound") {} });
 $("refresh").onclick = () => load({fresh:true});
 $("account").onchange = render;
 $("search").oninput = renderTable;
@@ -1311,7 +1311,7 @@ feedback("Não deu para testar: " + e.message, true);
 }
 }
 $("notify-btn")?.addEventListener("click", enableNotifications);
-$("notify-test")?.addEventListener("click", () => { playSaleSound(); });
+$("notify-test")?.addEventListener("click", () => { testNotification(); });
 $("notify-disable")?.addEventListener("click", disableNotifications);
 $("bell")?.addEventListener("click", () => { location.hash = "notificacoes"; });
 const VIEWS = {dashboard:"Dashboard", vendas:"Vendas", conectar:"Conectar", utms:"UTMs", pixel:"Pixel", notificacoes:"Notificações"};
