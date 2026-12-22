@@ -9,10 +9,7 @@ test("KV e armazenamento principal com backup", () => {
   assert.match(app, /ph-tracker:backup:/);
   assert.match(app, /blobMergeTried/);
 });
-test("som da venda existe e toca uma vez", () => {
-  assert.match(index, /Som da venda/);
-  assert.match(index, /data-sale-sound="cakto"/);
-  assert.match(index, /__phLastSoundAt/);
-  assert.match(sw, /ph-sale-sound/);
-  assert.match(app, /sound: sale\.paid/);
+test("notificacao normal sem som personalizado", () => {
+  assert.doesNotMatch(index, /Som da venda/);
+  assert.doesNotMatch(sw, /silent/);
 });
