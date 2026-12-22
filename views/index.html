@@ -910,8 +910,7 @@ if (navigator.vibrate) navigator.vibrate([80,40,120]);
 function checkNewSales(){
 const paid = (data?.recent_sales || []).filter(x => x.paid);
 const ids = new Set(paid.map(x => x.id));
-const fresh = paid.some(x => lastApprovedIds && !lastApprovedIds.has(x.id) && x.received_at && new Date(x.received_at).getTime() > phPageLoadedAt + 5000);
-if (fresh) playSaleSound();
+
 lastApprovedIds = ids;
 }
 function render(){
