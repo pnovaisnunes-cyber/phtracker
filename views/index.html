@@ -892,6 +892,7 @@ b.textContent = (on ? "✓ " : "") + (b.dataset.saleSound === "cakto" ? "Cakto" 
 }
 function playSaleSound(choice){
 try{
+const now=Date.now(); if(window.__phLastSoundAt&&now-window.__phLastSoundAt<3000)return; window.__phLastSoundAt=now;
 if (choice && saleSounds[choice]) {
 saleSoundChoice = choice;
 localStorage.setItem("ph-sale-sound", choice);
