@@ -576,7 +576,7 @@ return `C ${prev[0]-dx} ${prev[1]}, ${p[0]+dx} ${p[1]}, ${p[0]} ${p[1]}`;
 }).join(" ") + " Z";
 const separators = xs.slice(1,-1).map(x => `<line x1="${x}" y1="8" x2="${x}" y2="${H-8}" stroke="rgba(199,213,238,.28)" stroke-width="1"/>`).join("");
 const percents = stages.map(([,v],i) => {
-const label = base ? pct(ratios[i] * 100) : "—";
+const label = base ? (ratios[i] * 100).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "%" : "—";
 return `<text x="${segW*i + segW/2}" y="${mid+6}" text-anchor="middle" fill="#fff" font-size="19" font-weight="800" style="text-shadow:0 1px 4px rgba(0,0,0,.45)">${label}</text>`;
 }).join("");
 $("funnel").innerHTML = `
