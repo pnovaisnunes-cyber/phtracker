@@ -880,7 +880,7 @@ const a = saleSounds[saleSoundChoice], v = a.volume;
 a.volume = 0;
 a.play().then(() => { a.pause(); a.currentTime = 0; a.volume = v; }).catch(() => { a.volume = v; });
 }
-document.addEventListener("pointerdown", unlockSaleSound, {once:true});
+
 function markSaleSoundChoice(){
 document.querySelectorAll("[data-sale-sound]").forEach(b => {
 const on = b.dataset.saleSound === saleSoundChoice;
@@ -905,8 +905,10 @@ if (navigator.vibrate) navigator.vibrate([80,40,120]);
 }catch{}
 }
 function checkNewSales(){
-const ids = new Set((data?.recent_sales || []).filter(x => x.paid).map(x => x.id));
-if (lastApprovedIds && [...ids].some(id => !lastApprovedIds.has(id))) playSaleSound();
+const paid = (data?.recent_sales || []).filter(x => x.paid);
+const ids = new Set(paid.map(x => x.id));
+const fresh = paid.some(x => lastApprovedIds && !lastApprovedIds.has(x.id) && (!x.received_at || Date.now() - new Date(x.received_at).getTime() < 180000));
+if (fresh) playSaleSound();
 lastApprovedIds = ids;
 }
 function render(){

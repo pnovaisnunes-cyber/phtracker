@@ -5,8 +5,6 @@ self.addEventListener("push",e=>{
 let d={};try{d=e.data.json()}catch{}
 e.waitUntil((async()=>{
 const list=await clients.matchAll({type:"window",includeUncontrolled:true});
-const visible=list.find(c=>c.visibilityState==="visible"||c.focused);
-if(d.data&&d.data.sound==="sale"&&visible){visible.postMessage({type:"ph-sale-sound"});return;}
 await self.registration.showNotification(d.title||"PH Tracker",{body:d.body||"",icon:d.icon||"/icons/icon-v3.png",badge:d.badge,tag:d.tag,data:d.data});
 })());
 });
