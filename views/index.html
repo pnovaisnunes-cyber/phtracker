@@ -1311,7 +1311,7 @@ feedback("Não deu para testar: " + e.message, true);
 }
 }
 $("notify-btn")?.addEventListener("click", enableNotifications);
-$("notify-test")?.addEventListener("click", () => { playSaleSound(); const f=$("notif-feedback"); if(f) f.textContent="Som tocado. Com o painel fechado, a venda chega pela notificação do iPhone."; });
+$("notify-test")?.addEventListener("click", () => { playSaleSound(); testNotification(); });
 $("notify-disable")?.addEventListener("click", disableNotifications);
 $("bell")?.addEventListener("click", () => { location.hash = "notificacoes"; });
 const VIEWS = {dashboard:"Dashboard", vendas:"Vendas", conectar:"Conectar", utms:"UTMs", pixel:"Pixel", notificacoes:"Notificações"};
