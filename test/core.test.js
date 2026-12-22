@@ -240,4 +240,10 @@ test("push nao duplica inscricoes do mesmo aparelho", () => {
     { endpoint: "https://push.example/pc", user_agent: "Windows", updated_at: "2026-12-21T10:00:00Z" },
   ]);
   assert.deepEqual(subs.map((x) => x.endpoint), ["https://push.example/new", "https://push.example/pc"]);
+  const ios = dedupeSubscriptions([
+    { endpoint: "https://push.example/ios-old", device_id: "old-origin", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1", updated_at: "2026-12-20T10:00:00Z" },
+    { endpoint: "https://push.example/ios-pwa", device_id: "new-origin", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15", updated_at: "2026-12-21T10:00:00Z" },
+    { endpoint: "https://push.example/ios-third", device_id: "third", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 CriOS/140.0", updated_at: "2026-12-21T09:00:00Z" },
+  ]);
+  assert.deepEqual(ios.map((x) => x.endpoint), ["https://push.example/ios-pwa"]);
 });
