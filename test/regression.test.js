@@ -12,4 +12,6 @@ test("KV e armazenamento principal com backup", () => {
 test("notificacao normal sem som personalizado", () => {
   assert.doesNotMatch(index, /Som da venda/);
   assert.doesNotMatch(sw, /silent/);
+  assert.doesNotMatch(index, /playSaleSound|saleSounds/);
+  assert.doesNotMatch(app, /test-silent/);
 });
