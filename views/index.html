@@ -1024,7 +1024,6 @@ a.download = "ph-tracker-" + level + "-" + new Date().toISOString().slice(0,10) 
 a.click();
 URL.revokeObjectURL(a.href);
 };
-markSaleSoundChoice();
 $("refresh").onclick = () => load({fresh:true});
 $("account").onchange = render;
 $("search").oninput = renderTable;
