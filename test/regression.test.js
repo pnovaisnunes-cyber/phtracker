@@ -15,3 +15,8 @@ test("notificacao normal sem som personalizado", () => {
   assert.doesNotMatch(index, /playSaleSound|saleSounds/);
   assert.doesNotMatch(app, /test-silent/);
 });
+import { normalizeSale } from "../lib/core.js";
+test("valor cheio antes do liquido", () => {
+  const sale = normalizeSale({ data: { amount: 29.8, fee: 1.79, net_amount: 28.01, status: "paid" } });
+  assert.equal(sale.value, 29.8);
+});
