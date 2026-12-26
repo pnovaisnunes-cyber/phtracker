@@ -12,12 +12,10 @@ test("normaliza venda generica com UTM", () => {
   assert.equal(s.paid, true);
   assert.equal(s.utm_campaign, "CBO - Ingles");
 });
-
 test("venda nao paga nao entra no faturamento", () => {
   const s = normalizeSale({ id: "1", status: "pending", value: 10 });
   assert.equal(s.paid, false);
 });
-
 test("agrega gasto, vendas, lucro e ROAS por campanha", () => {
   const campaigns = [normalizeCampaign({
     campaign_id: "111", campaign_name: "CBO - Ingles", spend: "20",
@@ -37,7 +35,6 @@ test("agrega gasto, vendas, lucro e ROAS por campanha", () => {
   assert.equal(Math.round(totals.revenue * 100) / 100, 85.7);
   assert.equal(totals.unmatched_sales, 1);
 });
-
 import { dedupeSources } from "../lib/core.js";
 
 test("conta conectada duas vezes nao duplica o gasto", () => {
@@ -47,7 +44,6 @@ test("conta conectada duas vezes nao duplica o gasto", () => {
   ]);
   assert.deepEqual(sources.map((s) => s.accounts.map((a) => a.id)), [["act_1", "act_2"], ["act_3"]]);
 });
-
 import { buildManageParams } from "../lib/core.js";
 
 test("gestao: pausar, ativar e orcamento em centavos", () => {
@@ -57,7 +53,6 @@ test("gestao: pausar, ativar e orcamento em centavos", () => {
   assert.throws(() => buildManageParams("set_daily_budget", 0));
   assert.throws(() => buildManageParams("apagar"));
 });
-
 test("venda do X1 no WhatsApp entra como paga e soma no X1", () => {
   const sale = normalizeSale({
     evento: "pagamento_confirmado", source: "whatsapp_x1",
@@ -72,7 +67,6 @@ test("venda do X1 no WhatsApp entra como paga e soma no X1", () => {
   assert.equal(totals.x1_revenue, 9.9);
   assert.equal(totals.revenue, 9.9);
 });
-
 test("contas pessoais + BM deduplicam e guardam nome da BM", () => {
   const accounts = mergeAccounts([
     [{ id: "act_1", name: "CONTA 01" }, { id: "act_2", name: "Pessoal" }],
@@ -84,7 +78,6 @@ test("contas pessoais + BM deduplicam e guardam nome da BM", () => {
   assert.equal(accounts.find((a) => a.id === "act_1").business_name, "Raquel Kids");
   assert.equal(accounts.find((a) => a.id === "act_2").business_name, "");
 });
-
 test("campanha sem entrega aparece zerada com status e orcamento", () => {
   const account = { id: "act_3", name: "Loja", business_name: "Raquel Kids" };
   const insights = [normalizeCampaign({
@@ -110,7 +103,6 @@ test("campanha sem entrega aparece zerada com status e orcamento", () => {
   assert.equal(campaigns.length, 2);
   assert.equal(totals.spend, 10);
 });
-
 import { payloadStructure } from "../lib/core.js";
 
 test("webhook Braip-like: valor e status aninhados", () => {
@@ -125,7 +117,6 @@ test("webhook Braip-like: valor e status aninhados", () => {
   assert.equal(s.product, "Kit Natal Criativo");
   assert.equal(s.utm_campaign, "CAMP NATAL");
 });
-
 test("webhook Kiwify-like: order/payment aninhados", () => {
   const s = normalizeSale({
     order_id: "KW1", order: { status: "paid", total: 37.9 },
@@ -136,7 +127,6 @@ test("webhook Kiwify-like: order/payment aninhados", () => {
   assert.equal(s.paid, true);
   assert.equal(s.product, "Ingles de Bolso");
 });
-
 test("webhook Hotmart-like: purchase.price e status", () => {
   const s = normalizeSale({
     event: "PURCHASE_APPROVED",
@@ -148,7 +138,6 @@ test("webhook Hotmart-like: purchase.price e status", () => {
   assert.equal(s.paid, true);
   assert.equal(s.product, "Produto H");
 });
-
 test("webhook generico: centavos e itens", () => {
   const cents = normalizeSale({ id: "C1", status: "pending", amount_cents: 2790, venda: { valor: undefined } });
   assert.equal(cents.value, 27.9);
@@ -161,7 +150,6 @@ test("webhook generico: centavos e itens", () => {
   // Campo sem "cents" nao e dividido: 2790 continua 2790.
   assert.equal(normalizeSale({ id: "C2", amount: 2790 }).value, 2790);
 });
-
 test("estrutura de diagnostico allow-listed nao expoe dados do cliente", () => {
   const st = payloadStructure({
     customer: { name: "Fulano", email: "f@exemplo.com", document: "12345678900", phone: "11999998888" },
@@ -175,7 +163,6 @@ test("estrutura de diagnostico allow-listed nao expoe dados do cliente", () => {
   assert.equal(st.customer.email.type, "string");
   assert.ok(!text.includes("name\":\"Fulano"));
 });
-
 test("webhook ZuckPay: produto e origem", () => {
   const s = normalizeSale({ id: "ZP1", status: "pending", amount: 17.91,
     gateway: "zuckpay", offer_name: "Kit Natal Criativo" });
@@ -226,7 +213,6 @@ test("tracking_params em string/objeto guarda utm_term e casa anuncio e conjunto
   assert.equal(adsetRows.find((r) => r.entity_id === "888").sales, 0);
 });
 
-
 test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
   const sale = normalizeSale({
     id: "CLICK-SALE-1", status: "approved", value: 19.9,
@@ -234,7 +220,6 @@ test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
   });
   assert.equal(sale.click_id, "abc123");
 });
-
 test("GhostSwap charge.paid normaliza cobrança bruta e UTMs aninhadas", () => {
   const sale = normalizeSale({
     id: "evt-1",
@@ -259,7 +244,6 @@ test("GhostSwap charge.paid normaliza cobrança bruta e UTMs aninhadas", () => {
       pix: { copy_paste: "SECRET-PIX-CODE", qr_code: "SECRET-QR" },
     },
   });
-
   assert.equal(sale.id, "charge-1");
   assert.equal(sale.source, "GhostSwap");
   assert.equal(sale.status, "paid");
@@ -284,7 +268,6 @@ test("GhostSwap charge.paid normaliza cobrança bruta e UTMs aninhadas", () => {
   assert.ok(!structure.includes("utm_campaign=must-not-leak"));
   assert.ok(!structure.includes("must-not-leak-either"));
 });
-
 test("GhostSwap usa ID estável da cobrança para atualizar eventos distintos", () => {
   const created = normalizeSale({ event: "charge.created", id: "event-created", data: { id: "charge-stable", status: "pending", amount: 19.9 } });
   const paid = normalizeSale({ event: "charge.paid", id: "event-paid", data: { id: "charge-stable", status: "paid", amount: 19.9 } });
@@ -293,7 +276,6 @@ test("GhostSwap usa ID estável da cobrança para atualizar eventos distintos", 
   assert.equal(created.paid, false);
   assert.equal(paid.paid, true);
 });
-
 test("GhostSwap sem UTM não inventa atribuição e estorno não conta como venda paga", () => {
   const paid = normalizeSale({
     id: "evt-no-utm",
@@ -314,7 +296,6 @@ test("GhostSwap sem UTM não inventa atribuição e estorno não conta como vend
   assert.equal(refunded.source, "GhostSwap");
   assert.equal(refunded.paid, false);
 });
-
 test("UTMs GhostSwap aceitam chaves aninhadas sem prefixo", () => {
   const sale = normalizeSale({
     event: "charge.paid",
@@ -323,7 +304,6 @@ test("UTMs GhostSwap aceitam chaves aninhadas sem prefixo", () => {
   assert.equal(sale.utm_campaign, "campaign-42");
   assert.equal(sale.utm_content, "ad-5");
 });
-
 test("estrutura de diagnóstico não devolve valores livres nem nomes arbitrários", () => {
   const structure = payloadStructure({
     event: "charge.paid",
@@ -351,17 +331,14 @@ test("estrutura de diagnóstico não devolve valores livres nem nomes arbitrári
   }
   assert.ok(!Object.hasOwn(structure.data, "unexpected_secret"));
 });
-
 test("GhostSwap paid e pending usam estado explícito sobre o nome do evento", () => {
   const pending = normalizeSale({ event: "charge.paid", data: { id: "charge-pending", status: "pending", amount: 12 } });
   assert.equal(pending.paid, false);
   assert.equal(pending.status, "pending");
 });
-
 test("GhostSwap normaliza falha e estorno como não pagas", () => {
   for (const status of ["failed", "refunded"]) {
     const sale = normalizeSale({ event: `charge.${status}`, data: { id: `charge-${status}`, status, amount: 12 } });
     assert.equal(sale.paid, false);
   }
 });
-

@@ -1261,6 +1261,7 @@ $("notify-test")?.addEventListener("click", () => { testNotification(); });
 $("notify-disable")?.addEventListener("click", disableNotifications);
 $("bell")?.addEventListener("click", () => { location.hash = "notificacoes"; });
 const VIEWS = {dashboard:"Dashboard", vendas:"Vendas", conectar:"Conectar", utms:"UTMs", pixel:"Pixel", notificacoes:"Notificações"};
+let connectionsLoaded = false;
 function currentView(){
 const h = location.hash.replace("#", "");
 return VIEWS[h] ? h : "dashboard";
@@ -1341,7 +1342,6 @@ sub.textContent = "Falha ao buscar os pixels: " + e.message;
 }
 }
 $("pixels-refresh")?.addEventListener("click", () => loadPixels(true));
-let connectionsLoaded = false;
 async function loadConnections(){
 const list = $("connections-list"), sub = $("connections-sub");
 if (!list) return;
