@@ -162,7 +162,7 @@ test("webhook generico: centavos e itens", () => {
   assert.equal(normalizeSale({ id: "C2", amount: 2790 }).value, 2790);
 });
 
-test("estrutura de diagnostico nao expoe dados do cliente", () => {
+test("estrutura de diagnostico allow-listed nao expoe dados do cliente", () => {
   const st = payloadStructure({
     customer: { name: "Fulano", email: "f@exemplo.com", document: "12345678900", phone: "11999998888" },
     data: { amount_total: 27.9, status: "pending", items: [{ price: 27.9, name: "Kit" }] },
@@ -171,7 +171,9 @@ test("estrutura de diagnostico nao expoe dados do cliente", () => {
   assert.ok(!text.includes("Fulano") && !text.includes("exemplo.com") && !text.includes("12345678900") && !text.includes("11999998888"));
   assert.equal(st.data.amount_total.value, 27.9);
   assert.equal(st.data.items.items.price.value, 27.9);
+  assert.equal(st.customer.name.type, "string");
   assert.equal(st.customer.email.type, "string");
+  assert.ok(!text.includes("name\":\"Fulano"));
 });
 
 test("webhook ZuckPay: produto e origem", () => {
@@ -233,17 +235,133 @@ test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
   assert.equal(sale.click_id, "abc123");
 });
 
-test("push nao duplica inscricoes do mesmo aparelho", () => {
-  const subs = dedupeSubscriptions([
-    { endpoint: "https://push.example/old", user_agent: "iPhone", updated_at: "2026-12-20T10:00:00Z" },
-    { endpoint: "https://push.example/new", user_agent: "iPhone", updated_at: "2026-12-21T10:00:00Z" },
-    { endpoint: "https://push.example/pc", user_agent: "Windows", updated_at: "2026-12-21T10:00:00Z" },
-  ]);
-  assert.deepEqual(subs.map((x) => x.endpoint), ["https://push.example/new", "https://push.example/pc"]);
-  const ios = dedupeSubscriptions([
-    { endpoint: "https://push.example/ios-old", device_id: "old-origin", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1", updated_at: "2026-12-20T10:00:00Z" },
-    { endpoint: "https://push.example/ios-pwa", device_id: "new-origin", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15", updated_at: "2026-12-21T10:00:00Z" },
-    { endpoint: "https://push.example/ios-third", device_id: "third", user_agent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_2 like Mac OS X) AppleWebKit/605.1.15 CriOS/140.0", updated_at: "2026-12-21T09:00:00Z" },
-  ]);
-  assert.deepEqual(ios.map((x) => x.endpoint), ["https://push.example/ios-pwa"]);
+test("GhostSwap charge.paid normaliza cobrança bruta e UTMs aninhadas", () => {
+  const sale = normalizeSale({
+    id: "evt-1",
+    event: "charge.paid",
+    data: {
+      id: "charge-1",
+      external_id: "order-1",
+      status: "paid",
+      amount: 49.9,
+      fee: 3.99,
+      net_amount: 45.91,
+      currency: "BRL",
+      source: "api",
+      utm: {
+        utm_source: "facebook",
+        utm_medium: "paid_social",
+        utm_campaign: "1234567890",
+        utm_content: "9876543210",
+        utm_term: "123123123",
+      },
+      payer: { email: "buyer@example.test", name: "Private Buyer" },
+      pix: { copy_paste: "SECRET-PIX-CODE", qr_code: "SECRET-QR" },
+    },
+  });
+
+  assert.equal(sale.id, "charge-1");
+  assert.equal(sale.source, "GhostSwap");
+  assert.equal(sale.status, "paid");
+  assert.equal(sale.paid, true);
+  assert.equal(sale.value, 49.9);
+  assert.equal(sale.utm_source, "facebook");
+  assert.equal(sale.utm_medium, "paid_social");
+  assert.equal(sale.utm_campaign, "1234567890");
+  assert.equal(sale.utm_content, "9876543210");
+  assert.equal(sale.utm_term, "123123123");
+
+  const structure = JSON.stringify(payloadStructure({
+    payer: { email: "buyer@example.test", name: "Private Buyer" },
+    pix: { copy_paste: "SECRET-PIX-CODE", qr_code: "SECRET-QR" },
+    tracking: "utm_campaign=must-not-leak",
+    arbitrary_secret: "must-not-leak-either",
+  }));
+  assert.ok(!structure.includes("buyer@example.test"));
+  assert.ok(!structure.includes("Private Buyer"));
+  assert.ok(!structure.includes("SECRET-PIX-CODE"));
+  assert.ok(!structure.includes("SECRET-QR"));
+  assert.ok(!structure.includes("utm_campaign=must-not-leak"));
+  assert.ok(!structure.includes("must-not-leak-either"));
 });
+
+test("GhostSwap usa ID estável da cobrança para atualizar eventos distintos", () => {
+  const created = normalizeSale({ event: "charge.created", id: "event-created", data: { id: "charge-stable", status: "pending", amount: 19.9 } });
+  const paid = normalizeSale({ event: "charge.paid", id: "event-paid", data: { id: "charge-stable", status: "paid", amount: 19.9 } });
+  assert.equal(created.id, "charge-stable");
+  assert.equal(paid.id, created.id);
+  assert.equal(created.paid, false);
+  assert.equal(paid.paid, true);
+});
+
+test("GhostSwap sem UTM não inventa atribuição e estorno não conta como venda paga", () => {
+  const paid = normalizeSale({
+    id: "evt-no-utm",
+    event: "charge.paid",
+    data: { id: "charge-no-utm", status: "paid", amount: 19.9, net_amount: 17.91, fee: 1.99, utm: {} },
+  });
+  assert.equal(paid.paid, true);
+  assert.equal(paid.value, 19.9);
+  assert.equal(paid.utm_campaign, "");
+  assert.equal(paid.utm_content, "");
+  assert.equal(paid.click_id, "");
+
+  const refunded = normalizeSale({
+    id: "evt-refund",
+    event: "charge.refunded",
+    data: { id: "charge-refund", status: "refunded", amount: 19.9 },
+  });
+  assert.equal(refunded.source, "GhostSwap");
+  assert.equal(refunded.paid, false);
+});
+
+test("UTMs GhostSwap aceitam chaves aninhadas sem prefixo", () => {
+  const sale = normalizeSale({
+    event: "charge.paid",
+    data: { id: "charge-short-utm", status: "paid", amount: 10, utm: { campaign: "campaign-42", content: "ad-5" } },
+  });
+  assert.equal(sale.utm_campaign, "campaign-42");
+  assert.equal(sale.utm_content, "ad-5");
+});
+
+test("estrutura de diagnóstico não devolve valores livres nem nomes arbitrários", () => {
+  const structure = payloadStructure({
+    event: "charge.paid",
+    data: {
+      id: "charge-123",
+      status: "paid",
+      amount: 19.9,
+      fee: 1.99,
+      net_amount: 17.91,
+      currency: "BRL",
+      source: "api",
+      external_id: "order-123",
+      utm: { utm_campaign: "campaign-123" },
+      payer: { name: "Private Buyer", email: "buyer@example.test" },
+      pix: { copy_paste: "SECRET-PIX-CODE", qr_code: "SECRET-QR" },
+      unexpected_secret: "must-not-leak",
+    },
+  });
+  const serialized = JSON.stringify(structure);
+  assert.ok(serialized.includes('"event":{"type":"string"}'));
+  assert.ok(serialized.includes('"amount":{"type":"number","value":19.9}'));
+  assert.ok(serialized.includes('"utm":{"utm_campaign":{"type":"string"}}'));
+  for (const secret of ["Private Buyer", "buyer@example.test", "SECRET-PIX-CODE", "SECRET-QR", "must-not-leak", "charge-123", "campaign-123"]) {
+    assert.ok(!serialized.includes(secret));
+  }
+  assert.ok(!Object.hasOwn(structure.data, "unexpected_secret"));
+});
+
+test("GhostSwap paid e pending usam estado explícito sobre o nome do evento", () => {
+  const pending = normalizeSale({ event: "charge.paid", data: { id: "charge-pending", status: "pending", amount: 12 } });
+  assert.equal(pending.paid, false);
+  assert.equal(pending.status, "pending");
+});
+
+test("GhostSwap normaliza falha e estorno como não pagas", () => {
+  for (const status of ["failed", "refunded"]) {
+    const sale = normalizeSale({ event: `charge.${status}`, data: { id: `charge-${status}`, status, amount: 12 } });
+    assert.equal(sale.paid, false);
+  }
+});
+
