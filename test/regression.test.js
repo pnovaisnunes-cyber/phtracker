@@ -9,6 +9,10 @@ test("KV e armazenamento principal com backup", () => {
   assert.match(app, /ph-tracker:backup:/);
   assert.match(app, /blobMergeTried/);
 });
+test("diagnóstico webhook não grava conteúdo de produto", () => {
+  assert.match(app, /normalized: \{ value: sale\.value, paid: sale\.paid, status: sale\.status, has_source:/);
+  assert.doesNotMatch(app, /normalized: \{[^}]*product: sale\.product/);
+});
 test("notificacao normal sem som personalizado", () => {
   assert.doesNotMatch(index, /Som da venda/);
   assert.doesNotMatch(sw, /silent/);
