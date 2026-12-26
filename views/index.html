@@ -1342,8 +1342,25 @@ sub.textContent = "Falha ao buscar os pixels: " + e.message;
 }
 }
 $("pixels-refresh")?.addEventListener("click", () => loadPixels(true));
+function showMetaError(){
+const raw = new URLSearchParams(location.search).get("meta_error");
+if (!raw) return;
+const feedback = $("connections-feedback");
+if (!feedback) return;
+let message = raw;
+try { message = decodeURIComponent(raw); } catch {}
+const lower = message.toLowerCase();
+if (lower.includes("disabled") || lower.includes("unavailable") || lower.includes("indisponível")) {
+message = "A Meta bloqueou temporariamente o Login do Facebook para este aplicativo. O código do tracker não consegue liberar isso; verifique o status do app, produtos Login e Marketing API e os requisitos de acesso no Meta for Developers.";
+} else if (lower.includes("cancelada") || lower.includes("expirada")) {
+message = "A conexão foi cancelada ou expirou. Inicie novamente e conclua a autorização no Facebook.";
+}
+feedback.textContent = "Conexão Meta: " + message;
+feedback.classList.add("error");
+}
 async function loadConnections(){
 const list = $("connections-list"), sub = $("connections-sub");
+showMetaError();
 if (!list) return;
 if (!connectionsLoaded) sub.textContent = "Carregando…";
 try {
@@ -1372,7 +1389,9 @@ list.innerHTML = conns.map(c => {
 const when = c.connected_at ? new Date(c.connected_at).toLocaleString("pt-BR") : "";
 const chips = (c.accounts || []).map(a =>
 `<span class="acc-chip">${esc(a.name || a.id)}${a.business_name ? ` <small>· ${esc(a.business_name)}</small>` : ""}</span>`).join("");
-return `<div class="login-card"><div class="login-top"><div><b>👤 ${esc(c.name || "Facebook")}</b><small>${(c.accounts || []).length} conta(s)${when ? " · conectado em " + esc(when) : ""}</small></div><div class="login-actions"><a class="ghost" href="/auth/meta/start" style="border:1px solid var(--line);color:var(--txt)">↻ Reconectar</a><button class="btn-danger" type="button" data-disconnect="${esc(c.user_id)}" data-name="${esc(c.name || "este login")}">Desconectar</button></div></div><div class="acc-chips">${chips || '<span class="acc-chip">Nenhuma conta de anúncio neste login</span>'}</div></div>`;
+const accountWarning = (c.account_errors || []).length ? '<div class="saved-note error" style="margin-top:10px">O Meta recusou algumas consultas de contas. Confira permissões de anúncios e acesso à empresa. Detalhes: ' + c.account_errors.map(e => esc(e.source + ': ' + e.error)).join(' · ') + '</div>' : "";
+const noAccounts = !(c.accounts || []).length && !(c.account_errors || []).length ? '<div class="saved-note error" style="margin-top:10px">Login autorizado, mas nenhuma conta de anúncios foi encontrada. Verifique se este Facebook tem acesso a uma conta ativa.</div>' : "";
+return `<div class="login-card"><div class="login-top"><div><b>👤 ${esc(c.name || "Facebook")}</b><small>${(c.accounts || []).length} conta(s)${when ? " · conectado em " + esc(when) : ""}</small></div><div class="login-actions"><a class="ghost" href="/auth/meta/start" style="border:1px solid var(--line);color:var(--txt)">↻ Reconectar</a><button class="btn-danger" type="button" data-disconnect="${esc(c.user_id)}" data-name="${esc(c.name || "este login")}">Desconectar</button></div></div><div class="acc-chips">${chips || '<span class="acc-chip">Nenhuma conta de anúncio neste login</span>'}</div>${accountWarning}${noAccounts}</div>`;
 }).join("");
 } catch (e) {
 sub.textContent = "Falha ao carregar: " + e.message;

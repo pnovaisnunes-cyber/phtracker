@@ -13,6 +13,16 @@ test("diagnóstico webhook não grava conteúdo de produto", () => {
   assert.match(app, /normalized: \{ value: sale\.value, paid: sale\.paid, status: sale\.status, has_source:/);
   assert.doesNotMatch(app, /normalized: \{[^}]*product: sale\.product/);
 });
+test("Meta OAuth errors are forwarded to the connection view", () => {
+  assert.match(app, /error_description/);
+  assert.match(app, /meta_error=/);
+  assert.match(index, /function showMetaError/);
+});
+test("OAuth stores Meta account lookup diagnostics without tokens", () => {
+  assert.match(app, /account_errors: accountErrors/);
+  assert.match(app, /account_errors: \(c\.account_errors \|\| \[\]\)/);
+  assert.match(index, /O Meta recusou algumas consultas de contas/);
+});
 test("notificacao normal sem som personalizado", () => {
   assert.doesNotMatch(index, /Som da venda/);
   assert.doesNotMatch(sw, /silent/);
