@@ -52,6 +52,11 @@ test("OAuth stores Meta account lookup diagnostics without tokens", () => {
   assert.match(app, /account_errors: \(c\.account_errors \|\| \[\]\)/);
   assert.match(index, /O Meta recusou algumas consultas de contas/);
 });
+test("tracking redirect forwards only explicit attribution parameters", () => {
+  const route = app.slice(app.indexOf('if (pathname === "/r/julia"'), app.indexOf('if (pathname === "/api/health")'));
+  assert.match(route, /const fields = \["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"\]/);
+  assert.doesNotMatch(route, /for \(const \[key, value\] of url\.searchParams\.entries\(\)\)/);
+});
 test("notificacao normal sem som personalizado", () => {
   assert.doesNotMatch(index, /Som da venda/);
   assert.doesNotMatch(sw, /silent/);
