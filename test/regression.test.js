@@ -18,6 +18,18 @@ test("Meta OAuth errors are forwarded to the connection view", () => {
   assert.match(app, /meta_error=/);
   assert.match(index, /function showMetaError/);
 });
+test("Meta OAuth selects one explicit login flow and validates Business Login config", () => {
+  assert.match(app, /META_LOGIN_MODE/);
+  assert.match(app, /businessLogin && !process\.env\.META_LOGIN_CONFIG_ID/);
+  assert.match(app, /if \(businessLogin\) dialog\.searchParams\.set\("config_id"/);
+});
+test("Meta OAuth state is session-bound, strictly parsed, and callback failures return to UI", () => {
+  assert.match(app, /function signState\(sessionCookie = ""\)/);
+  assert.match(app, /function verifyState\(state, sessionCookie = ""\)/);
+  assert.match(app, /timingSafeEqual\(sessionBuffer, expectedSessionBuffer\)/);
+  assert.match(app, /return redirectError\("A Meta recusou ou não concluiu a conexão/);
+});
+
 test("OAuth stores Meta account lookup diagnostics without tokens", () => {
   assert.match(app, /account_errors: accountErrors/);
   assert.match(app, /account_errors: \(c\.account_errors \|\| \[\]\)/);
