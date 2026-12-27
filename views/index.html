@@ -849,7 +849,7 @@ renderSalesPage();
 });
 $("sales-refresh")?.addEventListener("click", loadSalesPage);
 $("sales-cleanup")?.addEventListener("click", async () => {
-const count = (salesData || []).filter(x => !x.paid && !(Number(x.value) > 0)).length;
+const count = (salesData || []).filter(x => (!x.paid && !(Number(x.value) > 0)) || /^TESTE-/i.test(String(x.id || ""))).length;
 if (!count) { $("sales-feedback").textContent = "Nenhuma pendente sem valor para limpar."; return; }
 if (!confirm("Remover " + count + " venda(s) pendente(s) sem valor? Vendas aprovadas e pendentes com valor não são tocadas.")) return;
 try {
