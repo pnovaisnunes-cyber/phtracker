@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeSale, normalizeCampaign, aggregate, mergeAccounts, mergeCampaigns, dedupeSubscriptions } from "../lib/core.js";
+import { normalizeSale, normalizeCampaign, aggregate, mergeAccounts, mergeCampaigns, dedupeSubscriptions, mergeSaleUpdate } from "../lib/core.js";
 
 test("normaliza venda generica com UTM", () => {
   const s = normalizeSale({
@@ -213,6 +213,26 @@ test("tracking_params em string/objeto guarda utm_term e casa anuncio e conjunto
   assert.equal(adsetRows.find((r) => r.entity_id === "888").sales, 0);
 });
 
+test("UTM nome|ID e nomes de campanha, conjunto e anúncio atribuem sem colisão", () => {
+  const rows = [
+    { entity_id: "ad-1", entity_name: "CRIATIVO A", ad_id: "ad-1", ad_name: "CRIATIVO A", adset_id: "set-1", adset_name: "CONJUNTO A", campaign_id: "camp-1", campaign_name: "CAMPANHA A", spend: 10, pixel_revenue: 0, pixel_purchases: 0 },
+    { entity_id: "ad-2", entity_name: "CRIATIVO A", ad_id: "ad-2", ad_name: "CRIATIVO A", adset_id: "set-2", adset_name: "CONJUNTO B", campaign_id: "camp-2", campaign_name: "CAMPANHA B", spend: 10, pixel_revenue: 0, pixel_purchases: 0 },
+  ];
+  const sale = { paid: true, value: 29.9, utm_campaign: "CAMPANHA B|camp-2", utm_content: "CRIATIVO A|ad-2", utm_term: "CONJUNTO B|set-2" };
+  const { campaigns, totals } = aggregate(rows, [sale]);
+  assert.equal(campaigns.find((r) => r.entity_id === "ad-2").sales, 1);
+  assert.equal(campaigns.find((r) => r.entity_id === "ad-1").sales, 0);
+  assert.equal(totals.unmatched_sales, 0);
+  assert.equal(totals.revenue, 29.9);
+});
+test("UTM names-only preset attributes campaign, adset and ad levels", () => {
+  const rows = [
+    { entity_id: "ad-1", entity_name: "CRIATIVO A", ad_id: "ad-1", ad_name: "CRIATIVO A", adset_id: "set-1", adset_name: "CONJUNTO A", campaign_id: "camp-1", campaign_name: "CAMPANHA A", spend: 10, pixel_revenue: 0, pixel_purchases: 0 },
+  ];
+  const { campaigns } = aggregate(rows, [{ paid: true, value: 18, utm_campaign: "CAMPANHA A", utm_content: "CRIATIVO A", utm_term: "CONJUNTO A" }]);
+  assert.equal(campaigns[0].sales, 1);
+  assert.equal(campaigns[0].revenue, 18);
+});
 test("webhook aceita ph_click_id para recuperar UTMs do clique", () => {
   const sale = normalizeSale({
     id: "CLICK-SALE-1", status: "approved", value: 19.9,
@@ -275,6 +295,23 @@ test("GhostSwap usa ID estável da cobrança para atualizar eventos distintos", 
   assert.equal(paid.id, created.id);
   assert.equal(created.paid, false);
   assert.equal(paid.paid, true);
+});
+test("GhostSwap charge.created out of order preserves paid UTMs and status", () => {
+  const paid = normalizeSale({ event: "charge.paid", data: { id: "charge-order", status: "paid", amount: 29.9, utm: { utm_campaign: "campaign-1", utm_content: "ad-3", utm_term: "set-2" } } });
+  const created = normalizeSale({ event: "charge.created", data: { id: "charge-order", status: "pending", amount: 29.9 } });
+  const merged = mergeSaleUpdate(paid, created);
+  assert.equal(merged.paid, true);
+  assert.equal(merged.status, "paid");
+  assert.equal(merged.utm_campaign, "campaign-1");
+  assert.equal(merged.utm_content, "ad-3");
+  assert.equal(merged.utm_term, "set-2");
+});
+test("GhostSwap created then paid upgrades status and fills later UTMs", () => {
+  const created = normalizeSale({ event: "charge.created", data: { id: "charge-order-2", status: "pending", amount: 29.9 } });
+  const paid = normalizeSale({ event: "charge.paid", data: { id: "charge-order-2", status: "paid", amount: 29.9, utm: { campaign: "campaign-2" } } });
+  const merged = mergeSaleUpdate(created, paid);
+  assert.equal(merged.paid, true);
+  assert.equal(merged.utm_campaign, "campaign-2");
 });
 test("GhostSwap sem UTM não inventa atribuição e estorno não conta como venda paga", () => {
   const paid = normalizeSale({
