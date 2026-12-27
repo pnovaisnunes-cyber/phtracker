@@ -1278,7 +1278,15 @@ document.title = "PH Tracker — " + VIEWS[view];
 document.querySelectorAll("[data-view-link]").forEach(a =>
 a.classList.toggle("on", a.dataset.viewLink === view));
 if (view === "notificacoes") renderPrefs();
-if (view === "conectar") { loadConnections(); loadWebhookInfo(); }
+if (view === "conectar") {
+	const qs = new URLSearchParams(location.search);
+	if (qs.get("conectado") === "1") {
+		const fb = $("connections-feedback");
+		if (fb) { fb.textContent = "✓ Facebook conectado. Atualizando a lista…"; fb.classList.remove("error"); }
+		try { history.replaceState(null, "", location.pathname + "#conectar"); } catch {}
+	}
+	loadConnections(); loadWebhookInfo();
+}
 if (view === "pixel") loadPixels();
 if (view === "vendas") loadSalesPage();
 

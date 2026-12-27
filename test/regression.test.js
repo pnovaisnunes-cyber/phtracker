@@ -29,6 +29,12 @@ test("Meta OAuth state is session-bound, strictly parsed, and callback failures 
   assert.match(app, /timingSafeEqual\(sessionBuffer, expectedSessionBuffer\)/);
   assert.match(app, /return redirectError\("A Meta recusou ou não concluiu a conexão/);
 });
+test("OAuth callback parses normal Cookie separators and explains empty account results", () => {
+  assert.match(app, /match\(\/\(\?:\^\|;\\s\*\)ph_session=/);
+  assert.match(app, /A Meta não retornou contas para este login/);
+  assert.match(app, /jsonCache\.delete\(connectionsFile\)/);
+});
+
 
 test("OAuth stores Meta account lookup diagnostics without tokens", () => {
   assert.match(app, /account_errors: accountErrors/);
