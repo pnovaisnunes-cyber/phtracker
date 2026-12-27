@@ -32,7 +32,7 @@ test("Meta OAuth state is session-bound, strictly parsed, and callback failures 
 test("OAuth callback parses normal Cookie separators and explains empty account results", () => {
   assert.match(app, /match\(\/\(\?:\^\|;\\s\*\)ph_session=/);
   assert.match(app, /A Meta não retornou contas para este login/);
-  assert.match(app, /jsonCache\.delete\(connectionsFile\)/);
+  assert.match(app, /jsonCache\.delete\(connectionsFile\(\)\)/);
 });
 test("GhostSwap webhook applies the tested monotonic sale merge", () => {
   assert.match(app, /mergeSaleUpdate\(previous, sale\)/);
@@ -40,6 +40,22 @@ test("GhostSwap webhook applies the tested monotonic sale merge", () => {
 test("UTM help explains webhook preservation requirements", () => {
   assert.match(index, /data\.utm/);
   assert.match(index, /ph_click_id/);
+});
+test("PH Tracker webhook credentials are one-time, hashed, revocable and never listed in plaintext", () => {
+  assert.match(app, /webhook-credentials\.json/);
+  assert.match(app, /createHmac\("sha256", storeSecret\(\)\)\.update\(secret\)/);
+  assert.match(app, /action === "create"/);
+  assert.match(app, /action === "revoke"/);
+  assert.match(app, /revoked_at: new Date\(\)\.toISOString\(\)/);
+  assert.match(app, /!item\.revoked_at/);
+  assert.match(app, /credential: \{ id, name: label, secret, created_at:/);
+  assert.match(index, /Webhook do PH Tracker/);
+  assert.match(index, /Integrações → Webhooks/);
+  assert.doesNotMatch(index, /Credencial da API UTMify/);
+});
+test("UTMify outbound forwarding is not used by incoming sale webhooks", () => {
+  assert.doesNotMatch(app, /forwardSaleToUtmify/);
+  assert.doesNotMatch(index, /utmifyAction/);
 });
 test("Webhook attribution status is aggregated without exposing individual sale data", () => {
   assert.match(app, /approved_with_tracking_ids/);
