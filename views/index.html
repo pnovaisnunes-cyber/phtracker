@@ -1442,14 +1442,15 @@ status.textContent = "📭 Nenhuma venda por webhook ainda. Depois de colar a UR
 } else {
 const when = d.last_received_at
 ? new Date(d.last_received_at).toLocaleString("pt-BR", {timeZone:"America/Sao_Paulo"}) : "";
-const last = d.last_sale || {};
-const lastTxt = (last.paid ? "aprovada" : "pendente") +
-(last.value ? " de " + brl(last.value) : "") +
-(last.product ? " · " + last.product : "") +
-(last.source === "whatsapp_x1" ? " · via X1 WhatsApp" : "");
-status.textContent = "✅ " + d.sales_received + " venda(s) já chegaram por webhook (" +
-d.approved_received + " aprovada(s), " + d.pending_received + " pendente(s))" +
-(when ? " · última em " + when + " (" + lastTxt + ")" : "") + ".";
+const attribution = d.sales_attribution || {};
+const missing = Number(attribution.approved_missing_tracking_ids) || 0;
+status.textContent = "✅ " + d.sales_received + " venda(s) recebida(s) pelo webhook (" +
+d.approved_received + " aprovada(s), " + d.pending_received + " pendente(s)). " +
+(attribution.approved_total != null
+? Number(attribution.approved_with_tracking_ids || 0) + " aprovada(s) com UTM/ID de rastreamento; " + missing + " sem ID para atribuir à campanha."
+: "Diagnóstico de atribuição será preenchido nos próximos eventos.") +
+(when ? " Último recebimento: " + when + "." : "");
+status.classList.toggle("error", missing > 0);
 }
 } catch (e) {
 masked.textContent = "Não deu para carregar a URL";

@@ -34,7 +34,16 @@ test("OAuth callback parses normal Cookie separators and explains empty account 
   assert.match(app, /A Meta não retornou contas para este login/);
   assert.match(app, /jsonCache\.delete\(connectionsFile\)/);
 });
-
+test("GhostSwap updates preserve prior tracking IDs and never downgrade paid status", () => {
+  assert.match(app, /sale\.utm_campaign = keep\("utm_campaign"\)/);
+  assert.match(app, /sale\.click_id = keep\("click_id"\)/);
+  assert.match(app, /sale\.paid = Boolean\(previous\.paid \|\| sale\.paid\)/);
+});
+test("Webhook attribution status is aggregated without exposing individual sale data", () => {
+  assert.match(app, /approved_with_tracking_ids/);
+  assert.match(app, /approved_missing_tracking_ids/);
+  assert.doesNotMatch(app, /sales_attribution[^}]*product/);
+});
 
 test("OAuth stores Meta account lookup diagnostics without tokens", () => {
   assert.match(app, /account_errors: accountErrors/);
