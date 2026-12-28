@@ -12,6 +12,14 @@ test("normaliza venda generica com UTM", () => {
   assert.equal(s.paid, true);
   assert.equal(s.utm_campaign, "CBO - Ingles");
 });
+test("mantém nome da operação responsável e preserva o nome na atualização da cobrança", () => {
+  const pending = normalizeSale({ id:"same-order", status:"pending", value:19.9, data:{ operation:{ name:"Bianca" } } });
+  const paid = normalizeSale({ id:"same-order", status:"paid", value:19.9, data:{ operation:{ name:"Operação Norte" } } });
+  assert.equal(pending.operation_name,"Bianca");
+  assert.equal(mergeSaleUpdate(pending,paid).operation_name,"Operação Norte");
+  assert.equal(mergeSaleUpdate(paid,normalizeSale({ id:"same-order", status:"paid", value:19.9 })).operation_name,"Operação Norte");
+});
+
 test("venda nao paga nao entra no faturamento", () => {
   const s = normalizeSale({ id: "1", status: "pending", value: 10 });
   assert.equal(s.paid, false);

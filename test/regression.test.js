@@ -59,6 +59,10 @@ test("UTMify outbound forwarding is not used by incoming sale webhooks", () => {
   assert.doesNotMatch(app, /forwardSaleToUtmify/);
   assert.doesNotMatch(index, /utmifyAction/);
 });
+test("sale notifications prefix each operation name to the customized body", () => {
+  assert.match(app, /String\(sale\.operation_name \|\| ""\)\.trim\(\)/);
+  assert.match(app, /\.join\(" - "\)/);
+});
 test("Webhook attribution status is aggregated without exposing individual sale data", () => {
   assert.match(app, /approved_with_tracking_ids/);
   assert.match(app, /approved_missing_tracking_ids/);
