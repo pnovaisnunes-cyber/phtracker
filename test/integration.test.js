@@ -66,6 +66,18 @@ test("GhostSwap endpoint accepts own credential, stores paid sale, and rejects r
   assert.equal(revoked.response.status,200); assert.equal(revoked.data.revoked,true);
   const rejected = await jsonRequest(created.endpoint,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({...payload,data:{...payload.data,id:"charge-owned-2"}})});
   assert.equal(rejected.response.status,401); assert.equal(rejected.data.ok,false);
+  const deleted = await jsonRequest(origin+"/api/integrations/webhook-credentials",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"delete",id:created.credential.id})});
+  assert.equal(deleted.response.status,200); assert.equal(deleted.data.deleted,true);
+  const listed = await (await fetch(origin+"/api/integrations/webhook-credentials")).json();
+  assert.equal(listed.credentials.length,0);
+});
+
+test("active webhook credentials cannot be deleted before revocation", async (t) => {
+  const { origin } = await fixture(t);
+  const created = await (await fetch(origin+"/api/integrations/webhook-credentials",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"create",name:"Proteção ativa"})})).json();
+  const result = await jsonRequest(origin+"/api/integrations/webhook-credentials",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"delete",id:created.credential.id})});
+  assert.equal(result.response.status,404);
+  assert.match(result.data.error,/revogadas/);
 });
 
 test("PH Tracker webhook credentials do not depend on UTMify outbound API", () => {

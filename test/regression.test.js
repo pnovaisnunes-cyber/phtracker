@@ -46,6 +46,8 @@ test("PH Tracker webhook credentials are one-time, hashed, revocable and never l
   assert.match(app, /createHmac\("sha256", storeSecret\(\)\)\.update\(secret\)/);
   assert.match(app, /action === "create"/);
   assert.match(app, /action === "revoke"/);
+  assert.match(app, /action === "delete"/);
+  assert.match(index, /data-webhook-delete/);
   assert.match(app, /revoked_at: new Date\(\)\.toISOString\(\)/);
   assert.match(app, /!item\.revoked_at/);
   assert.match(app, /credential: \{ id, name: label, secret, created_at:/);
