@@ -1,5 +1,5 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#070b14"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PH Tracker"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon-v3.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-v3.png"><title>PH Tracker — Métricas das Campanhas</title><style>
-:root{color-scheme:dark;--bg:#050810;--bg2:#0a0f1d;--card:#0c1428;--card2:#111b33;--line:#1a2540;--line2:#243560;--txt:#f2f6ff;--mut:#7a8fb5;--acc:#3b82f6;--acc2:#8b5cf6;--ok:#10b981;--bad:#f43f5e;--warn:#f59e0b;--orange:#fb923c}
+:root{color-scheme:dark;--bg:#050810;--bg2:#0a0f1d;--card:#0c1428;--card2:#111b33;--line:#1a2540;--line2:#243560;--txt:#f2f6ff;--mut:#7a8fb5;--acc:#3b82f6;--acc2:#8b5cf6;--ok:#34d399;--bad:#fb7185;--warn:#f59e0b;--orange:#fb923c}
 *{box-sizing:border-box} html,body{margin:0;scrollbar-width:thin;scrollbar-color:rgba(47,123,255,.35) rgba(9,14,26,.6)}
 body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(1400px 700px at 60% -20%,rgba(59,130,246,.16) 0%,rgba(139,92,246,.035) 40%,var(--bg) 75%);color:var(--txt);min-height:100vh;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background-attachment:fixed}
 ::-webkit-scrollbar{width:10px;height:10px}
@@ -93,7 +93,10 @@ canvas{width:100%;height:250px;display:block}
 .bar-row .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tracks{display:grid;gap:3px}.tracks .track{height:8px;border-radius:99px}.tracks .fill{border-radius:99px}
 .fill.spend{background:linear-gradient(90deg,#f59e0b,var(--orange))}
-.fill.rev{background:linear-gradient(90deg,#22c55e,#10b981)}
+.fill.rev{background:linear-gradient(90deg,#22c55e,#34d399)}
+.badge.active{color:#34d399;border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.12)}
+.badge.bad{color:#fb7185;border-color:rgba(251,113,133,.42);background:rgba(251,113,133,.12)}
+.delta.ok{color:#34d399}.delta.bad{color:#fb7185}
 .bar-row .vals{color:var(--mut);white-space:nowrap;font-size:12.5px;text-align:right}
 .tabs{display:flex;gap:6px;flex-wrap:wrap}
 .tab{padding:9px 16px;border-radius:11px 11px 0 0;background:transparent;border:1px solid transparent;border-bottom:none;color:var(--mut);font-size:14px}
@@ -651,7 +654,8 @@ if (!i) return `L ${p[0]} ${p[1]}`;
 const prev = rev[i-1], dx = Math.min(42, (prev[0]-p[0]) * 0.45);
 return `C ${prev[0]-dx} ${prev[1]}, ${p[0]+dx} ${p[1]}, ${p[0]} ${p[1]}`;
 }).join(" ") + " Z";
-const separators = xs.slice(1,-1).map(x => `<line x1="${x}" y1="8" x2="${x}" y2="${H-8}" stroke="rgba(199,213,238,.28)" stroke-width="1"/>`).join("");
+const separators = xs.slice(1,-1).map((x,i) => `<line x1="${x}" y1="${top[i+1][1]}" x2="${x}" y2="${bottom[i+1][1]}" stroke="rgba(232,240,255,.42)" stroke-width="1"/>`).join("");
+const bottomRim = smooth([...bottom].reverse());
 const percents = stages.map(([,v],i) => {
 const label = base ? (ratios[i] * 100).toFixed(1).replace(/\.0$/, "").replace(".", ",") + "%" : "—";
 return `<text x="${segW*i + segW/2}" y="${mid+6}" text-anchor="middle" fill="#fff" font-size="19" font-weight="800" style="text-shadow:0 1px 4px rgba(0,0,0,.45)">${label}</text>`;
@@ -666,6 +670,8 @@ $("funnel").innerHTML = `
 <stop offset="100%" stop-color="#ec2c7a"/>
 </linearGradient></defs>
 <path d="${path}" fill="url(#funnel-gradient)"/>
+<path d="${smooth(top)}" fill="none" stroke="rgba(255,255,255,.24)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"/>
+<path d="${bottomRim}" fill="none" stroke="rgba(10,18,40,.3)" stroke-width="1" stroke-linecap="round" aria-hidden="true"/>
 ${separators}${percents}
 </svg>
 <div class="funnel-counts">${stages.map(([,v]) => `<span>${num(v)}</span>`).join("")}</div>
@@ -724,10 +730,10 @@ ctx.roundRect(cx - barW / 2, padT + ih - bh, barW, bh, [4,4,0,0]);
 ctx.fill();
 return {cx, date:s.date, spend, revenue, sales:Number(s.sales)||0};
 });
-ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 2.4; ctx.beginPath();
+ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.4; ctx.beginPath();
 chartPoints.forEach((p, i) => i ? ctx.lineTo(p.cx, y(p.revenue)) : ctx.moveTo(p.cx, y(p.revenue)));
 ctx.stroke();
-ctx.fillStyle = "#22c55e";
+ctx.fillStyle = "#34d399";
 chartPoints.forEach(p => { ctx.beginPath(); ctx.arc(p.cx, y(p.revenue), 3.4, 0, Math.PI * 2); ctx.fill(); });
 ctx.fillStyle = "#8fa3c4"; ctx.textAlign = "center";
 const every = Math.ceil(series.length / Math.max(2, Math.floor(iw / 74)));
@@ -939,7 +945,7 @@ return `<rect x="${8 + step * i + (step - barW) / 2}" y="${padT + ih - bh}" widt
 const points = hourly.map((h, i) => `${8 + step * i + step / 2},${y(Number(h.revenue) || 0)}`).join(" ");
 const labels = hourly.filter(h => h.hour % 3 === 0).map(h =>
 `<text x="${8 + step * h.hour + step / 2}" y="${H - 6}" text-anchor="middle" fill="#8fa3c4" font-size="11">${String(h.hour).padStart(2, "0")}h</text>`).join("");
-box.innerHTML = `<svg class="hourly-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto e faturamento por hora">${bars}<polyline points="${points}" fill="none" stroke="#22c55e" stroke-width="2.4"/>${labels}</svg>` +
+box.innerHTML = `<svg class="hourly-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto e faturamento por hora">${bars}<polyline points="${points}" fill="none" stroke="#34d399" stroke-width="2.4"/>${labels}</svg>` +
 (data.hourly_error ? `<div class="saved-note">Meta não retornou gasto por hora agora; faturamento do webhook continua aparecendo.</div>` : "");
 }
 function render(){
